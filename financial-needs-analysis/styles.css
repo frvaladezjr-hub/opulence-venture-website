@@ -244,3 +244,4 @@ fieldset legend{padding:0;margin-bottom:8px}
 .rv-check{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:26px}
 
 .inline-q>legend{display:block;width:100%;max-width:100%;white-space:normal}
+.btn-schedule{display:inline-block;padding:12px 22px;font-size:14px;text-decoration:none}
