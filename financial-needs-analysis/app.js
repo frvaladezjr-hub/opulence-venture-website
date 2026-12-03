@@ -343,10 +343,9 @@
       <div class="card">
         <h3>Your Next Step</h3>
         <p style="margin:12px 0 6px">The next step is for us to sit down, go over what we found, and walk you through the options that make the most sense for you.</p>
-        <p style="margin-bottom:16px">When would you like to schedule that follow-up?</p>
+        <p style="margin-bottom:14px">When would you like to schedule that follow-up?</p>
+        <p style="margin-bottom:20px"><a class="btn btn-primary btn-schedule" href="https://calendly.com/apdivision/retirement-planning-clone" target="_blank" rel="noopener">Schedule Follow-Up</a></p>
         <div class="grid">
-          ${inp('next.time1', 'Preferred day / time', { type: 'datetime-local' })}
-          ${inp('next.time2', 'Backup day / time', { type: 'datetime-local' })}
           ${selF('next.format', 'Meeting format', ['In person', 'Zoom / video', 'Phone'])}
           ${inp('next.agent', 'Agent name')}
           ${inp('next.agentEmail', 'Agent email', { type: 'email' })}
@@ -620,7 +619,7 @@
     const ed = repTable('education', 'Education goals');
     out.push({ title: 'F — Education Funding', groups: ed ? [{ table: ed }, { kv: [['Total funding gap', fmt$(c['edu.gap'])]] }] : [{ kv: [] }] });
     out.push({ title: 'G — Bringing It All Together', groups: [{ kv: [['Estimated net worth', fmt$(c['snap.net'])], ['Investable assets', fmt$(c['snap.inv'])], ['Total debts', fmt$(c['snap.debt'])], ['Monthly retirement income gap', fmt$(c['snap.gap'])], ['Existing life coverage', fmt$(c['snap.cov'])], ['Education funding gap', fmt$(c['snap.edu'])]] },
-      { kv: kvRows([['Preferred day / time', fmtDT(F('next.time1'))], ['Backup day / time', fmtDT(F('next.time2'))], ['Meeting format', F('next.format')], ['Agent', F('next.agent')], ['Agent email', F('next.agentEmail')], ['Agent notes', F('next.notes')]]) }] });
+      { kv: kvRows([['Meeting format', F('next.format')], ['Agent', F('next.agent')], ['Agent email', F('next.agentEmail')], ['Agent notes', F('next.notes')]]) }] });
     return out;
   }
 
