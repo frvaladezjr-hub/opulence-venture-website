@@ -55,7 +55,7 @@
     goalsLong: { layout: 'stack', start: 0, add: 'Add goal', empty: '', cols: { desc: text('Other goal', { span: 2 }), amount: money('Amount ($)'), year: text('Target year', { ph: 'e.g. 2040' }) } },
     realestate: {
       layout: 'table', start: 0, add: 'Add property', empty: 'No properties added.',
-      cols: { desc: text('Asset description', { ph: 'e.g. 123 Main St' }), type: sel('Type', ['Primary residence', 'Rental', 'Vacation home', 'Land', 'Commercial', 'Other']), owner: sel('Owner', OWNERS.concat(['LLC'])), value: money('Market value ($)'), basis: money('Cost basis ($)') },
+      cols: { desc: text('Asset description', { ph: 'e.g. 123 Main St, Phoenix, AZ' }), type: sel('Type', ['Primary residence', 'Rental', 'Vacation home', 'Land', 'Commercial', 'Other']), owner: sel('Owner', OWNERS.concat(['LLC'])), value: money('Market value ($)'), basis: money('Cost basis ($)') },
       totals: ['value', 'basis']
     },
     vehicles: {
