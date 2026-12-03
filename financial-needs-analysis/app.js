@@ -216,6 +216,22 @@
         ${selF(p + '.benefits', 'Employer retirement plan?', ['Yes', 'No', 'Not sure'])}
         ${selF(p + '.groupLife', 'Group life insurance at work?', ['Yes', 'No', 'Not sure'])}
       </div>
+      ${bizBlock(p)}
+    </div>`;
+  }
+
+  const BIZ_QS = [
+    ['keyPeople', 'Do you have any key employees that the business depends on? What about partners?'],
+    ['partnerDeath', 'If a partner passed away, what would happen to ownership? Is there a buy-sell agreement?'],
+    ['twelveMonths', 'If you couldn\u2019t work for 12 months, would the business continue or struggle?'],
+    ['ifSomething', 'What would happen to your business if something happened to you?'],
+    ['exitPlan', 'Do you plan on selling your business one day, passing it to family, or gradually stepping back?'],
+    ['retirementPlan', 'Is the business your retirement plan, or do you have assets outside the business?']
+  ];
+  function bizBlock(p) {
+    return `<div class="reveal biz-qs" data-show="${p}.employment:Self-employed / business owner" style="margin-top:18px">
+      <div class="sub-head" style="margin-top:0">Business Related Questions <small>Shown for self-employed / business owners</small></div>
+      <div class="grid two">${BIZ_QS.map(([k, q]) => area(p + '.biz.' + k, q)).join('')}</div>
     </div>`;
   }
 
@@ -589,12 +605,17 @@
       ['Annual income', F(p + '.income') ? fmt$(num(F(p + '.income'))) : ''], ['Work phone', F(p + '.workPhone')], ['Work email', F(p + '.workEmail')],
       ['Employer retirement plan', F(p + '.benefits')], ['Group life at work', F(p + '.groupLife')]]);
   }
+  function bizRows(p) {
+    if (F(p + '.employment') !== 'Self-employed / business owner') return [];
+    return kvRows(BIZ_QS.map(([k, q]) => [q, F(p + '.biz.' + k)]));
+  }
   function fmtDT(v) { if (!v) return ''; const d = new Date(v); return isNaN(d) ? v : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   function summary() {
     const c = compute(), out = [];
     const A = { title: 'A — General Information', groups: [] };
     A.groups.push({ sub: 'Household', kv: kvRows([['Spouse / partner', F('hasSpouse')], ['Marital status', F('marital')], ['Dependents', F('hasDependents')]]) });
     A.groups.push({ sub: 'Client', kv: person('client') });
+    { const b = bizRows('client'); if (b.length) A.groups.push({ sub: 'Business Related Questions', kv: b }); }
     if (F('hasSpouse') === 'Yes') A.groups.push({ sub: 'Spouse / Partner', kv: kvRows([['Name', [F('spouse.firstName'), F('spouse.middleInitial'), F('spouse.lastName')].filter(Boolean).join(' ')], ['Sex', F('spouse.sex')], ['Date of birth', F('spouse.dob') ? new Date(F('spouse.dob') + 'T00:00:00').toLocaleDateString() + ' (age ' + ageFrom(F('spouse.dob')) + ')' : ''], ['Home address', 'Same as client']]) });
     if (F('hasDependents') === 'Yes') { const t = repTable('dependents', 'Dependents'); if (t) A.groups.push({ table: t }); }
     out.push(A);
