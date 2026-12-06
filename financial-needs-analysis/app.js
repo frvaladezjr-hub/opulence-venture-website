@@ -231,7 +231,8 @@
   function bizBlock(p) {
     return `<div class="reveal biz-qs" data-show="${p}.employment:Self-employed / business owner" style="margin-top:18px">
       <div class="sub-head" style="margin-top:0">Business Related Questions <small>Shown for self-employed / business owners</small></div>
-      <div class="grid two">${BIZ_QS.map(([k, q, opts]) => opts ? radios(p + '.biz.' + k, q, opts) : area(p + '.biz.' + k, q)).join('')}</div>
+      <div class="grid three biz-choice">${BIZ_QS.filter(x => x[2]).map(([k, q, opts]) => radios(p + '.biz.' + k, q, opts)).join('')}</div>
+      <div class="grid two" style="margin-top:18px">${BIZ_QS.filter(x => !x[2]).map(([k, q]) => area(p + '.biz.' + k, q)).join('')}</div>
     </div>`;
   }
 
@@ -607,7 +608,7 @@
   }
   function bizRows(p) {
     if (F(p + '.employment') !== 'Self-employed / business owner') return [];
-    return kvRows(BIZ_QS.map(([k, q]) => [q, F(p + '.biz.' + k)]));
+    return kvRows(BIZ_QS.filter(x => x[2]).concat(BIZ_QS.filter(x => !x[2])).map(([k, q]) => [q, F(p + '.biz.' + k)]));
   }
   function fmtDT(v) { if (!v) return ''; const d = new Date(v); return isNaN(d) ? v : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   function summary() {
