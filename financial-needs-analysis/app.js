@@ -207,7 +207,7 @@
       </div>
       <div class="sub-head" style="margin-top:22px">Employment <small>Optional</small></div>
       <div class="grid four">
-        ${selF(p + '.employment', 'Employment status', ['Employed', 'Self-employed / business owner', 'Retired', 'Not employed', 'Homemaker', 'Student'])}
+        ${selF(p + '.employment', 'Employment status', ['Employed', 'Self-Employed / Business Owner', 'Retired', 'Not Employed', 'Homemaker', 'Student'])}
         ${inp(p + '.employer', 'Employer / business')}
         ${inp(p + '.occupation', 'Occupation / title')}
         ${inp(p + '.income', 'Annual income', { type: 'money' })}
@@ -223,13 +223,13 @@
   const BIZ_QS = [
     ['keyPeople', 'Do you have any key employees or partners that the business depends on?', YN],
     ['partnerDeath', 'What strategies, if any, do you have in place to protect the business legally and financially?'],
-    ['twelveMonths', 'If you couldn\u2019t work for 12 months, would the business continue or struggle?', ['Continue', 'Struggle']],
+    ['retainPeople', 'Do you have anything in place to retain your best people?', YN],
     ['ifSomething', 'If something were to happen to you, how would it affect your business or your family\u2019s income?'],
     ['retirementPlan', 'Do you have a retirement plan or exit strategy in place to leave the business?', YN]
   ];
   function bizBlock(p) {
-    return `<div class="reveal biz-qs" data-show="${p}.employment:Self-employed / business owner" style="margin-top:18px">
-      <div class="sub-head" style="margin-top:0">Business Related Questions <small>Shown for self-employed / business owners</small></div>
+    return `<div class="reveal biz-qs" data-show="${p}.employment:Self-Employed / Business Owner" style="margin-top:18px">
+      <div class="sub-head" style="margin-top:0">Business Related Questions <small>Shown For Self-Employed / Business Owners</small></div>
       <div class="grid three biz-choice">${BIZ_QS.filter(x => x[2]).map(([k, q, opts]) => radios(p + '.biz.' + k, q, opts)).join('')}</div>
       <div class="grid two" style="margin-top:18px">${BIZ_QS.filter(x => !x[2]).map(([k, q]) => area(p + '.biz.' + k, q)).join('')}</div>
     </div>`;
@@ -506,7 +506,9 @@
   function importData(obj) {
     const d = obj && obj.data ? obj.data : obj;
     if (!d || !d.f || !d.r) throw new Error('bad');
-    S = blank(); S.f = d.f; for (const k in REP) if (Array.isArray(d.r[k])) S.r[k] = d.r[k];
+    S = blank(); S.f = d.f;
+    const EMP_FIX = { 'Self-employed / business owner': 'Self-Employed / Business Owner', 'Not employed': 'Not Employed' };
+    ['client.employment', 'spouse.employment'].forEach(k => { if (EMP_FIX[S.f[k]]) S.f[k] = EMP_FIX[S.f[k]]; }); for (const k in REP) if (Array.isArray(d.r[k])) S.r[k] = d.r[k];
     buildForm(); hydrateFields(); renderAllReps(); paint(); navObserver();
     $$('[data-f].money,[data-f].pctin').forEach(fmtField);
   }
@@ -606,7 +608,7 @@
       ['Employer retirement plan', F(p + '.benefits')], ['Group life at work', F(p + '.groupLife')]]);
   }
   function bizRows(p) {
-    if (F(p + '.employment') !== 'Self-employed / business owner') return [];
+    if (F(p + '.employment') !== 'Self-Employed / Business Owner') return [];
     return kvRows(BIZ_QS.filter(x => x[2]).concat(BIZ_QS.filter(x => !x[2])).map(([k, q]) => [q, F(p + '.biz.' + k)]));
   }
   function fmtDT(v) { if (!v) return ''; const d = new Date(v); return isNaN(d) ? v : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
