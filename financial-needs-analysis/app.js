@@ -221,17 +221,17 @@
   }
 
   const BIZ_QS = [
-    ['keyPeople', 'Do you have any key employees that the business depends on? What about partners?'],
-    ['partnerDeath', 'If a partner passed away, what would happen to ownership? Is there a buy-sell agreement?'],
-    ['twelveMonths', 'If you couldn\u2019t work for 12 months, would the business continue or struggle?'],
-    ['ifSomething', 'What would happen to your business if something happened to you?'],
+    ['keyPeople', 'Do you have any key employees or partners that the business depends on?', YN],
+    ['partnerDeath', 'What strategies, if any, do you have in place to protect the business legally and financially?'],
+    ['twelveMonths', 'If you couldn\u2019t work for 12 months, would the business continue or struggle?', ['Continue', 'Struggle']],
+    ['ifSomething', 'If something were to happen to you, how would it affect your business or your family\u2019s income?'],
     ['exitPlan', 'Do you plan on selling your business one day, passing it to family, or gradually stepping back?'],
-    ['retirementPlan', 'Is the business your retirement plan, or do you have assets outside the business?']
+    ['retirementPlan', 'Do you have a retirement plan or exit strategy in place to leave the business?', YN]
   ];
   function bizBlock(p) {
     return `<div class="reveal biz-qs" data-show="${p}.employment:Self-employed / business owner" style="margin-top:18px">
       <div class="sub-head" style="margin-top:0">Business Related Questions <small>Shown for self-employed / business owners</small></div>
-      <div class="grid two">${BIZ_QS.map(([k, q]) => area(p + '.biz.' + k, q)).join('')}</div>
+      <div class="grid two">${BIZ_QS.map(([k, q, opts]) => opts ? radios(p + '.biz.' + k, q, opts) : area(p + '.biz.' + k, q)).join('')}</div>
     </div>`;
   }
 
