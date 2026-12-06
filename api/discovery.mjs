@@ -70,7 +70,7 @@ function internalHtml(d) {
       <div style="font:400 20px/1.3 Georgia,serif;color:#ffffff;padding-top:6px;">New Agent Discovery Form</div>
     </td></tr>
     <tr><td style="padding:18px 24px 6px;font:400 13px/1.6 Arial,sans-serif;color:${MUTED};">
-      <strong style="color:${NAVY};">${esc(d.clientName)}</strong> &middot; ${esc(d.clientType)} &middot; submitted by ${esc(agent)}
+      <strong style="color:${NAVY};">${esc(d.clientName)}</strong> &middot; ${esc(d.clientType)} &middot; submitted by ${esc(agent)}${d.brand ? ` &middot; via ${esc(d.brand)}` : ''}
     </td></tr>
     <tr><td style="padding:0 10px 20px;">
       <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">
@@ -177,6 +177,7 @@ export default async function handler(req, res) {
     agentEmail: clean(body.agentEmail, 160),
     agentPhone: clean(body.agentPhone, 40),
     agentState: clean(body.agentState, 80),
+    brand: clean(body.brand, 40),
     emdFirst: clean(body.emdFirst, 80),
     emdLast: clean(body.emdLast, 80),
     clientName: clean(body.clientName, 120),
@@ -211,7 +212,7 @@ export default async function handler(req, res) {
       from,
       to: [notifyTo],
       reply_to: d.agentEmail,
-      subject: `Advanced Planning Discovery — ${d.clientName} (${d.clientType})`,
+      subject: `${d.brand ? `[${d.brand}] ` : ''}Advanced Planning Discovery — ${d.clientName} (${d.clientType})`,
       html: internalHtml(d),
     });
   } catch (error) {

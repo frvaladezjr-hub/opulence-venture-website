@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" class="svn-theme">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agent Discovery Form | SVN Agency</title>
+<meta name="description" content="SVN Agency agents can submit a client case for advanced planning review with the Advance Planning Division." />
+<meta name="robots" content="noindex" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="SVN Agency" />
+<meta property="og:title" content="Agent Discovery Form | SVN Agency" />
+<meta property="og:description" content="Submit a client case for advanced planning review." />
+<meta property="og:image" content="https://opulenceventuregroup.com/assets/images/svn/svn-compass-hero.webp" />
+<link rel="icon" href="assets/images/svn/svn-favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="svn.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="svn-header">
+  <div class="svn-header-inner">
+    <a class="svn-logo" href="https://hub.svnagency.com" aria-label="SVN Agency Hub"><img src="assets/images/svn/svn-logo.png" alt="SVN Agency" width="52" height="52" /></a>
+    <nav class="svn-nav" aria-label="SVN Agency">
+      <a href="https://hub.svnagency.com">Resource Hub</a>
+      <a href="https://hub.svnagency.com/calendar">Events</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="svn-hero">
+  <div class="svn-hero-media"><img src="assets/images/svn/svn-compass-hero.webp" alt="" width="1920" height="815" loading="eager" /></div>
+  <div class="svn-hero-content">
+    <div class="svn-kicker">Advance Planning Division</div>
+    <h1>Agent <span class="svn-gold-text">Discovery</span> Form</h1>
+    <p>Submit a case for advanced planning review. Complete the profile below, then book a time with the Advanced Planning team.</p>
+  </div>
+</section>
+<nav class="svn-band" aria-label="Form sections">
+  <ol>
+    <li><a href="#agent-information"><span class="num">I</span><span class="lbl">Agent</span></a></li>
+    <li><a href="#client-profile"><span class="num">II</span><span class="lbl">Client</span></a></li>
+    <li><a href="#case-type"><span class="num">III</span><span class="lbl">Case Type</span></a></li>
+    <li><a href="#case-readiness"><span class="num">IV</span><span class="lbl">Readiness</span></a></li>
+    <li><a href="#expectations"><span class="num">V</span><span class="lbl">Expectations</span></a></li>
+  </ol>
+</nav>
+<section class="svn-form-wrap">
+  <h2 class="svn-section-heading">Case Discovery</h2>
+  <div class="svn-card-holder">
+    <div class="svn-card" data-svn-form-card>
+    <form data-discovery-form data-brand="SVN Agency" novalidate>
+
+      <div class="form-section" id="agent-information">
+        <h2 class="form-section-title"><span class="roman">I.</span> Agent Information</h2>
+        <div class="form-grid form-grid--2">
+          <div class="field" data-field="agentFirst">
+            <label for="d-agent-first">Agent First Name</label>
+            <input type="text" id="d-agent-first" name="agentFirst" autocomplete="given-name" required />
+            <small class="error">Please enter your first name.</small>
+          </div>
+          <div class="field" data-field="agentLast">
+            <label for="d-agent-last">Agent Last Name</label>
+            <input type="text" id="d-agent-last" name="agentLast" autocomplete="family-name" required />
+            <small class="error">Please enter your last name.</small>
+          </div>
+        </div>
+        <div class="form-grid form-grid--2">
+          <div class="field" data-field="agentEmail">
+            <label for="d-agent-email">Agent Email</label>
+            <input type="email" id="d-agent-email" name="agentEmail" autocomplete="email" required />
+            <small class="error">Please enter a valid email address.</small>
+          </div>
+          <div class="field" data-field="agentPhone">
+            <label for="d-agent-phone">Agent's Phone Number</label>
+            <input type="tel" id="d-agent-phone" name="agentPhone" autocomplete="tel" required />
+            <small class="error">Please enter a phone number.</small>
+          </div>
+        </div>
+        <div class="form-grid form-grid--2">
+          <div class="field" data-field="agentState">
+            <label for="d-agent-state">Your State of Residence</label>
+            <input type="text" id="d-agent-state" name="agentState" placeholder="State / Province" required />
+            <small class="error">Please enter your state.</small>
+          </div>
+          <div class="field" data-field="emdFirst">
+            <label for="d-emd-first">Your EMD's First Name</label>
+            <input type="text" id="d-emd-first" name="emdFirst" required />
+            <small class="error">Please enter your EMD's first name.</small>
+          </div>
+        </div>
+        <div class="field" data-field="emdLast">
+          <label for="d-emd-last">Your EMD's Last Name (optional)</label>
+          <input type="text" id="d-emd-last" name="emdLast" />
+        </div>
+      </div>
+
+      <div class="form-section" id="client-profile">
+        <h2 class="form-section-title"><span class="roman">II.</span> Client Profile</h2>
+        <div class="field" data-field="clientName">
+          <label for="d-client-name">Client Name</label>
+          <input type="text" id="d-client-name" name="clientName" required />
+          <small class="error">Please enter the client's name.</small>
+        </div>
+        <div class="field" data-field="clientType" data-choice="clientType">
+          <span class="field-legend">Who is the client?</span>
+          <div class="choice-group"><label class="choice"><input type="radio" name="clientType" value="Individual" /><span>Individual</span></label><label class="choice"><input type="radio" name="clientType" value="Trustee" /><span>Trustee</span></label><label class="choice"><input type="radio" name="clientType" value="Business Owner" /><span>Business Owner</span></label><label class="choice"><input type="radio" name="clientType" value="Other" /><span>Other</span></label></div>
+          <small class="error">Please select one.</small>
+        </div>
+        <div class="form-grid form-grid--2">
+          <div class="field" data-field="clientState">
+            <label for="d-client-state">Client's State of Residence</label>
+            <input type="text" id="d-client-state" name="clientState" required />
+            <small class="error">Please enter the client's state.</small>
+          </div>
+          <div class="field" data-field="income">
+            <label for="d-income">Annual Income Range (optional)</label>
+            <select id="d-income" name="income">
+              <option value="">Select one</option>
+              <option value="Under $250k">Under $250k</option>
+              <option value="$250k-$1M">$250k &ndash; $1M</option>
+              <option value="$1M-$5M">$1M &ndash; $5M</option>
+              <option value="$5M +">$5M +</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" data-field="netWorth">
+          <span class="field-legend">Approximate Client Net Worth (optional)</span>
+          <div class="choice-group"><label class="choice"><input type="radio" name="netWorth" value="Under $1m" /><span>Under $1m</span></label><label class="choice"><input type="radio" name="netWorth" value="$1m-$5m" /><span>$1m-$5m</span></label><label class="choice"><input type="radio" name="netWorth" value="$5m-$10m" /><span>$5m-$10m</span></label><label class="choice"><input type="radio" name="netWorth" value="$10M +" /><span>$10M +</span></label></div>
+        </div>
+      </div>
+
+      <div class="form-section" id="case-type">
+        <h2 class="form-section-title"><span class="roman">III.</span> Case Type / Area of Need</h2>
+        <div class="field" data-field="needs" data-choice="needs">
+          <span class="field-legend">Check all that apply</span>
+          <div class="check-list"><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Business Succession or Exit Planning" /><span>Business Succession or Exit Planning</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Estate Planning &amp; Wealth Transfer" /><span>Estate Planning &amp; Wealth Transfer</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Tax Reduction / Tax Deferral Strategies" /><span>Tax Reduction / Tax Deferral Strategies</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Retirement Income Optimization" /><span>Retirement Income Optimization</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Premium Financing / Large Life Insurance Cases" /><span>Premium Financing / Large Life Insurance Cases</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Executive Benefits or Key Person Planning" /><span>Executive Benefits or Key Person Planning</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Prime Corporate Services (Entity Creation, Fundability, Tax Services)" /><span>Prime Corporate Services (Entity Creation, Fundability, Tax Services)</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Preventative Care Benefits Program (FICA Tax Reduction)" /><span>Preventative Care Benefits Program (FICA Tax Reduction)</span></label><label class="check-item" data-checked="false"><input type="checkbox" name="needs" value="Commercial Lending &amp; Financing" /><span>Commercial Lending &amp; Financing</span></label></div>
+          <small class="error">Please select at least one area of need.</small>
+        </div>
+      </div>
+
+      <div class="form-section" id="case-readiness">
+        <h2 class="form-section-title"><span class="roman">IV.</span> Case Readiness &amp; Engagement</h2>
+        <div class="field" data-field="stage" data-choice="stage">
+          <span class="field-legend">What stage is the client at right now?</span>
+          <div class="choice-group choice-group--stack"><label class="choice"><input type="radio" name="stage" value="Just exploring options" /><span>Just exploring options</span></label><label class="choice"><input type="radio" name="stage" value="Actively reviewing strategies" /><span>Actively reviewing strategies</span></label><label class="choice"><input type="radio" name="stage" value="Ready to implement a solution soon" /><span>Ready to implement a solution soon</span></label></div>
+          <small class="error">Please select one.</small>
+        </div>
+        <div class="field" data-field="advisor" data-choice="advisor">
+          <span class="field-legend">Is there a CPA, attorney, or other advisor involved?</span>
+          <div class="choice-group"><label class="choice"><input type="radio" name="advisor" value="Yes" /><span>Yes</span></label><label class="choice"><input type="radio" name="advisor" value="No" /><span>No</span></label><label class="choice"><input type="radio" name="advisor" value="Unsure" /><span>Unsure</span></label></div>
+          <small class="error">Please select one.</small>
+        </div>
+        <div class="field" data-field="timeframe">
+          <label for="d-timeframe">Client's Timeframe for Making Decisions (optional)</label>
+          <select id="d-timeframe" name="timeframe">
+            <option value="">Select one</option>
+            <option value="0-3 Months">0 &ndash; 3 Months</option>
+            <option value="3-6 Months">3 &ndash; 6 Months</option>
+            <option value="6-12 Months">6 &ndash; 12 Months</option>
+            <option value="12+ Months">12+ Months</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section" id="expectations">
+        <h2 class="form-section-title"><span class="roman">V.</span> Expectations</h2>
+        <div class="field" data-field="discussed" data-choice="discussed">
+          <span class="field-legend">Have you already discussed advanced planning concepts with the client?</span>
+          <div class="choice-group"><label class="choice"><input type="radio" name="discussed" value="Yes" /><span>Yes</span></label><label class="choice"><input type="radio" name="discussed" value="No" /><span>No</span></label></div>
+          <small class="error">Please select one.</small>
+        </div>
+        <div class="field" data-field="priorBusiness">
+          <label for="d-prior">Have you already done life insurance or annuity business with this client through GFI? If so, please explain.</label>
+          <textarea id="d-prior" name="priorBusiness" placeholder="Carriers, products, and approximate dates &mdash; or &ldquo;none.&rdquo;" required></textarea>
+          <small class="error">Please provide an answer.</small>
+        </div>
+        <div class="field" data-field="outcome">
+          <label for="d-outcome">What outcome is the client hoping to achieve?</label>
+          <textarea id="d-outcome" name="outcome" placeholder="The result that matters most to them." required></textarea>
+          <small class="error">Please describe the desired outcome.</small>
+        </div>
+        <div class="field" data-field="relationship">
+          <label for="d-relationship">What is your relationship with the client?</label>
+          <textarea id="d-relationship" name="relationship" placeholder="How you know them, and for how long." required></textarea>
+          <small class="error">Please describe your relationship with the client.</small>
+        </div>
+        <div class="field" data-field="additional">
+          <label for="d-additional">Additional Pertinent Information (optional)</label>
+          <textarea id="d-additional" name="additional" placeholder="Anything else the planning team should know."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section" id="calendar">
+        <h2 class="form-section-title"><span class="roman">VI.</span> Calendar Availability</h2>
+        <div class="book-strip">
+          <p><strong>Book your case review</strong>Submit the form first, then choose a time with the Advanced Planning team.</p>
+          <a class="btn btn-outline" href="https://calendly.com/apdivision/free-consultation" target="_blank" rel="noopener noreferrer">Book a Time</a>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:var(--space-10);">Submit Discovery Form</button>
+      <p class="form-note">Submitted directly to the Advance Planning Division for case review.</p>
+    </form>
+
+    <div data-discovery-success hidden style="text-align:center;padding:var(--space-6) 0;">
+      <div class="eyebrow" style="justify-content:center;">Submitted</div>
+      <h2 class="section-title" style="margin-top:var(--space-3);margin-bottom:var(--space-5);font-size:var(--text-xl);">Discovery form received</h2>
+      <p class="body-lg" style="margin:0 auto var(--space-8);max-width:52ch;">Thank you &mdash; the Advanced Planning team will review this case and follow up. Reserve your case review time below.</p>
+      <a class="btn btn-primary btn-lg" href="https://calendly.com/apdivision/free-consultation" target="_blank" rel="noopener noreferrer">Book Your Case Review</a>
+      <p class="form-note" data-discovery-note style="margin-top:var(--space-6);"></p>
+    </div>
+    </div>
+  </div>
+</section>
+<section class="svn-disclaimer">
+  <p>This form is intended for licensed agents submitting a case for advanced planning review. Client information submitted here is used solely to evaluate and coordinate the case and is not sold to third parties. Nothing on this page constitutes tax, legal, or investment advice, and no strategy discussed is guaranteed. Please consult a qualified, licensed professional regarding any specific situation.</p>
+</section>
+</main>
+<footer class="svn-footer">
+  <img src="assets/images/svn/svn-logo-ondark.png" alt="SVN Agency" width="64" height="64" />
+  <nav aria-label="Footer">
+    <a href="https://hub.svnagency.com">Resource Hub</a>
+    <a href="https://hub.svnagency.com/calendar">Events</a>
+    <a href="https://forms.svnagency.com/">Forms Hub</a>
+  </nav>
+  <p>&copy; <span data-current-year></span> SVN Agency. All rights reserved.</p>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

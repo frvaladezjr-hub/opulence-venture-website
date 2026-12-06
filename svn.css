@@ -1,0 +1,109 @@
+/* SVN Agency theme for the SVN Agent Discovery Form.
+   Palette and type match hub.svnagency.com: charcoal ink, warm cream, antique gold, Cinzel + Montserrat. */
+html.svn-theme,
+html.svn-theme[data-theme='light'],
+html.svn-theme[data-theme='dark'] {
+  color-scheme: light;
+  --svn-ink: #1c1a15;
+  --svn-ink-2: #1b1915;
+  --svn-ink-soft: #3a352c;
+  --svn-cream: #f6f1e7;
+  --svn-cream-light: #fbf8f2;
+  --svn-gold: #a9793c;
+  --svn-gold-dark: #8c6530;
+  --svn-gold-mid: #c49b55;
+  --svn-gold-light: #dfb36e;
+  --svn-muted: #7a7266;
+
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-body: 'Montserrat', 'Manrope', -apple-system, sans-serif;
+  --font-brand: 'Cinzel', Georgia, serif;
+
+  --color-bg: var(--svn-cream-light);
+  --color-surface: #ffffff;
+  --color-surface-offset: var(--svn-cream);
+  --color-surface-dynamic: #ece3d2;
+  --color-divider: #e6dccb;
+  --color-border: #dacdb6;
+  --color-text: var(--svn-ink);
+  --color-text-muted: var(--svn-ink-soft);
+  --color-text-faint: var(--svn-muted);
+  --color-text-inverse: var(--svn-cream-light);
+  --color-primary: var(--svn-gold);
+  --color-primary-hover: var(--svn-gold-dark);
+  --color-primary-active: #6f4f25;
+  --color-primary-highlight: #f4ead8;
+  --color-error: #93312b;
+}
+html.svn-theme body { background: var(--svn-cream-light); color: var(--svn-ink); font-family: var(--font-body); }
+
+/* Header */
+.svn-header { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.svn-header-inner { max-width: 1320px; margin: 0 auto; padding: 18px clamp(20px, 5vw, 72px); display: flex; align-items: center; justify-content: space-between; }
+.svn-logo img { width: 52px; height: 52px; display: block; }
+.svn-nav { display: flex; gap: clamp(18px, 3vw, 28px); }
+.svn-nav a { font-family: var(--font-body); font-size: 18px; color: var(--svn-gold-dark); text-decoration: none; transition: color .2s; }
+.svn-nav a:hover { color: var(--svn-ink); }
+
+/* Hero */
+.svn-hero { position: relative; overflow: hidden; background: var(--svn-cream); padding: clamp(120px, 14vw, 170px) clamp(20px, 5vw, 72px) clamp(64px, 8vw, 96px); text-align: center; }
+.svn-hero-media { position: absolute; inset: 0; z-index: 0; }
+.svn-hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; opacity: .75; }
+.svn-hero-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(251,248,242,.92) 0%, rgba(251,248,242,.72) 45%, rgba(251,248,242,.25) 100%); }
+.svn-hero-content { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+.svn-kicker { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--svn-gold-dark); }
+.svn-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 6.4vw, 78px); line-height: 1.08; color: var(--svn-ink); margin: 18px 0 0; letter-spacing: .01em; }
+.svn-hero h1 .svn-gold-text { background: linear-gradient(90deg, var(--svn-gold-dark), var(--svn-gold-light) 55%, var(--svn-gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.svn-hero p { font-size: clamp(16px, 1.6vw, 20px); color: var(--svn-ink); max-width: 60ch; margin: 26px auto 0; line-height: 1.55; }
+
+/* Dark section index band (echoes the Faith / Family / Finance band) */
+.svn-band { background: var(--svn-ink); padding: 22px clamp(20px, 5vw, 72px); }
+.svn-band ol { list-style: none; margin: 0 auto; padding: 0; max-width: 1310px; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #3a352c; border-bottom: 1px solid #3a352c; }
+.svn-band li { text-align: center; padding: 18px 8px; border-left: 1px solid #3a352c; }
+.svn-band li:first-child { border-left: 0; }
+.svn-band a { text-decoration: none; display: block; }
+.svn-band .num { display: block; font-family: var(--font-display); font-size: 11px; color: #d8cfbf; letter-spacing: .12em; }
+.svn-band .lbl { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #f6f1e7; }
+.svn-band a:hover .lbl { color: var(--svn-gold-light); }
+@media (max-width: 720px) {
+  .svn-band ol { grid-template-columns: 1fr 1fr; }
+  .svn-band li { border-left: 0; border-top: 1px solid #3a352c; }
+  .svn-band li:nth-child(-n+2) { border-top: 0; }
+  .svn-band li:last-child { grid-column: 1 / -1; }
+}
+
+/* Form */
+.svn-form-wrap { padding: clamp(56px, 7vw, 96px) 20px; }
+.svn-section-heading { text-align: center; font-family: var(--font-display); font-size: 20px; letter-spacing: .14em; color: var(--svn-gold); margin: 0 0 40px; text-transform: uppercase; }
+.svn-card { max-width: 820px; margin: 0 auto; background: #ffffff; border: 1px solid var(--color-border); border-radius: 10px; padding: clamp(24px, 5vw, 56px); box-shadow: 0 18px 50px -30px rgba(28,26,21,.35); }
+html.svn-theme .form-section-title { font-family: var(--font-display); font-size: 15px; letter-spacing: .14em; color: var(--svn-ink); font-weight: 700; }
+html.svn-theme .form-section-title .roman { color: var(--svn-gold); margin-right: 2px; }
+html.svn-theme .form-section-title::after { background: linear-gradient(90deg, var(--svn-gold-mid), transparent); opacity: .6; }
+html.svn-theme .form-section { scroll-margin-top: 24px; }
+html.svn-theme .field label, html.svn-theme .field-legend { color: var(--svn-ink-soft); letter-spacing: .06em; }
+html.svn-theme .field input, html.svn-theme .field select, html.svn-theme .field textarea { background: var(--svn-cream-light); border-radius: 6px; }
+html.svn-theme .field input:focus-visible, html.svn-theme .field select:focus-visible, html.svn-theme .field textarea:focus-visible { box-shadow: 0 0 0 3px rgba(169,121,60,.2); }
+html.svn-theme .choice span { background: var(--svn-cream-light); }
+html.svn-theme .choice input:checked + span { background: var(--svn-ink); border-color: var(--svn-ink); color: var(--svn-gold-light); }
+html.svn-theme .check-item { background: var(--svn-cream-light); }
+html.svn-theme .book-strip { background: var(--svn-cream); border-color: var(--color-border); }
+html.svn-theme .btn { border-radius: 6px; font-family: var(--font-body); letter-spacing: .04em; }
+html.svn-theme .btn-primary { background: linear-gradient(90deg, var(--svn-gold-dark), var(--svn-gold) 50%, var(--svn-gold-mid)); color: #ffffff; border: 0; text-transform: uppercase; font-weight: 600; }
+html.svn-theme .btn-primary:hover { background: var(--svn-ink); color: var(--svn-gold-light); }
+html.svn-theme .btn-outline { border-color: var(--svn-gold); color: var(--svn-gold-dark); }
+html.svn-theme .btn-outline:hover { background: var(--svn-ink); border-color: var(--svn-ink); color: var(--svn-gold-light); }
+html.svn-theme .form-note { color: var(--svn-muted); text-align: center; margin-left: auto; margin-right: auto; }
+html.svn-theme .eyebrow { color: var(--svn-gold); font-family: var(--font-display); letter-spacing: .24em; }
+html.svn-theme .eyebrow::before { display: none; }
+html.svn-theme .section-title { font-family: var(--font-display); color: var(--svn-ink); }
+html.svn-theme [data-discovery-success] { max-width: 820px; margin: 0 auto; background: #ffffff !important; border-color: var(--color-border) !important; }
+
+/* Disclaimer + footer */
+.svn-disclaimer { background: var(--svn-cream); padding: 32px 20px; }
+.svn-disclaimer p { max-width: 820px; margin: 0 auto; font-size: 13px; line-height: 1.7; color: var(--svn-muted); text-align: center; }
+.svn-footer { background: var(--svn-ink); color: #d8cfbf; padding: 44px 20px; text-align: center; }
+.svn-footer img { width: 64px; height: 64px; display: block; margin: 0 auto 16px; }
+.svn-footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; margin-bottom: 18px; }
+.svn-footer a { color: var(--svn-gold-light); text-decoration: none; font-size: 14px; }
+.svn-footer a:hover { color: #ffffff; }
+.svn-footer p { font-size: 12px; color: #8f877a; margin: 0; letter-spacing: .04em; }

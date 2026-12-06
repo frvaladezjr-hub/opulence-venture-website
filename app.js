@@ -839,6 +839,7 @@
 
   function payload() {
     return {
+      brand: form.getAttribute('data-brand') || '',
       agentFirst: value('agentFirst'),
       agentLast: value('agentLast'),
       agentEmail: value('agentEmail'),
@@ -865,7 +866,7 @@
 
   function summaryLines(d) {
     return [
-      'AGENT',
+      (d.brand ? 'SUBMITTED VIA: ' + d.brand + '\n' : '') + 'AGENT',
       'Name: ' + d.agentFirst + ' ' + d.agentLast,
       'Email: ' + d.agentEmail,
       'Phone: ' + d.agentPhone,
@@ -908,7 +909,7 @@
   }
 
   function mailtoFallback(d) {
-    var subject = 'Advanced Planning Discovery \u2014 ' + d.clientName + ' (' + d.clientType + ')';
+    var subject = (d.brand ? '[' + d.brand + '] ' : '') + 'Advanced Planning Discovery \u2014 ' + d.clientName + ' (' + d.clientType + ')';
     var mailto = 'mailto:' + FALLBACK_EMAIL
       + '?subject=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(summaryLines(d).join('\n'));
