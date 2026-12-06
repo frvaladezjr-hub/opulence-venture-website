@@ -225,7 +225,6 @@
     ['partnerDeath', 'What strategies, if any, do you have in place to protect the business legally and financially?'],
     ['twelveMonths', 'If you couldn\u2019t work for 12 months, would the business continue or struggle?', ['Continue', 'Struggle']],
     ['ifSomething', 'If something were to happen to you, how would it affect your business or your family\u2019s income?'],
-    ['exitPlan', 'Do you plan on selling your business one day, passing it to family, or gradually stepping back?'],
     ['retirementPlan', 'Do you have a retirement plan or exit strategy in place to leave the business?', YN]
   ];
   function bizBlock(p) {
