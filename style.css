@@ -1724,3 +1724,6 @@ p, li, figcaption {
 .agent-category-desc{font-size:14px;color:var(--color-text-muted)}
 .agent-category-count{margin-top:6px;font:600 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--color-primary)}
 @media(max-width:700px){.agent-category-tiles{grid-template-columns:1fr;gap:14px}}
+
+.agent-category-bar{margin:4px 0 8px}.agent-category-tiles[hidden],.agent-category-bar[hidden]{display:none}
+.agent-category-bar .btn{min-height:40px;padding:8px 16px;font-size:14px}

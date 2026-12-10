@@ -139,8 +139,13 @@
   function renderResources() {
     clearMedia();
     var query=byId('agent-search').value.trim().toLowerCase();
+    var home=kind==='all';
+    var browsing=home&&!query;
+    byId('agent-category-tiles').hidden=!home;
+    byId('agent-category-bar').hidden=home;
+    byId('agent-resource-count').hidden=!(home&&query);
     var shown=resources.filter(function(item) {
-      return (kind==='all'||item.type===kind) && (item.title+' '+item.description+' '+item.category).toLowerCase().includes(query);
+      return !browsing && (kind==='all'||item.type===kind) && (item.title+' '+item.description+' '+item.category).toLowerCase().includes(query);
     });
     var grids={video:byId('agent-video-grid'),material:byId('agent-material-grid')};
     grids.video.replaceChildren();grids.material.replaceChildren();
@@ -269,21 +274,21 @@
     var calcCards=Array.prototype.slice.call(document.querySelectorAll('[data-calc-card]'));
     var calcShown=0;
     calcCards.forEach(function(card){
-      var match=(kind==='all'||kind==='calculator')&&card.dataset.calcSearch.toLowerCase().includes(query);
+      var match=!browsing&&(kind==='all'||kind==='calculator')&&card.dataset.calcSearch.toLowerCase().includes(query);
       if(!match&&card.classList.contains('is-open'))closeCalc(card);
       card.hidden=!match;if(match)calcShown++;
     });
     byId('agent-calculator-section').hidden=calcShown===0;
     byId('agent-calculator-count').textContent=calcShown+(calcShown===1?' item':' items');
     byId('agent-resource-count').textContent=(shown.length+calcShown)+' of '+(resources.length+calcCards.length)+' resources';
-    byId('agent-empty').hidden=shown.length+calcShown>0;
+    byId('agent-empty').hidden=browsing||shown.length+calcShown>0;
     var totals={video:0,material:0};resources.forEach(function(r){if(totals[r.type]!==undefined)totals[r.type]++;});
     var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators']};
     totals.calculator=calcCards.length;
     Object.keys(labels).forEach(function(t){var n=totals[t];var el=byId('agent-category-count-'+t);if(el)el.textContent=n+' '+labels[t][n===1?0:1];});
     byId('agent-empty-title').textContent=resources.length ? 'No matching resources.' : 'Your library is ready to grow.';
     byId('agent-empty-description').textContent=resources.length
-      ? 'Try a different search term or choose All resources.'
+      ? 'Try a different search term or go back to all categories.'
       : 'Approved materials and training videos will appear here as they are added. Check back with your agency leader for the first resources.';
   }
   byId('agent-show-code').addEventListener('click',function(){
@@ -317,6 +322,7 @@
       if(turn!==epoch) { request('DELETE',null,issued).catch(function(){}); return; }
       if(!Array.isArray(library.resources)) throw new Error('Unable to load resources.');
       token=issued; resources=library.resources; kind='all';
+      if(location.hash)history.replaceState(null,'',location.pathname+location.search);
       document.querySelectorAll('[data-resource-filter]').forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.resourceFilter==='all'));});
       renderResources();
       byId('agent-gate').hidden=true; byId('agent-library').hidden=false;
@@ -339,18 +345,27 @@
     try {await request('DELETE',null,current);} catch(_) {byId('agent-session-status').textContent='This page is locked. The server could not confirm sign-out; the previous session will expire automatically.';}
   });
   byId('agent-search').addEventListener('input',renderResources);
+  // Each category opens as its own view inside the unlocked library. A separate
+  // HTML page would drop the in-memory session and ask for the passcode again.
+  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator'};
+  function slugFor(k){return Object.keys(views).find(function(key){return views[key]===k;})||'';}
+  function showView(next,push){
+    if(next===kind)return;
+    kind=next;byId('agent-search').value='';
+    if(push){var slug=slugFor(next);history.pushState({agentView:next},'',slug?'#'+slug:location.pathname+location.search);}
+    renderResources();
+    byId('agent-library').scrollIntoView({block:'start',behavior:'instant'});
+  }
   document.querySelectorAll('.agent-category-tile').forEach(function(tile){
-    tile.addEventListener('click',function(){
-      var section=byId('agent-'+tile.dataset.resourceFilter+'-section');
-      if(section&&!section.hidden)setTimeout(function(){section.scrollIntoView({block:'start',behavior:'smooth'});},0);
-    });
+    tile.addEventListener('click',function(){showView(tile.dataset.resourceFilter,true);});
   });
-  document.querySelectorAll('[data-resource-filter]').forEach(function(button){
-    button.addEventListener('click',function(){
-      kind=this.dataset.resourceFilter;
-      document.querySelectorAll('[data-resource-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-      renderResources();
-    });
+  byId('agent-category-back').addEventListener('click',function(){
+    if(history.state&&history.state.agentView)history.back();else showView('all',true);
+  });
+  window.addEventListener('popstate',function(){
+    if(!token)return;
+    var next=views[location.hash.slice(1)]||'all';
+    if(next!==kind){kind=next;byId('agent-search').value='';renderResources();byId('agent-library').scrollIntoView({block:'start',behavior:'instant'});}
   });
   // Do not retain a library or access proof in a browser back/forward snapshot.
   window.addEventListener('pagehide',function(){lock();});
