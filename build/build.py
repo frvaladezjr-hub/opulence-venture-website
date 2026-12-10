@@ -1550,7 +1550,7 @@ discovery_body = """
         </div>
       </div>
 
-      <div class="form-section">
+      <div class="form-section" data-discovery-booking hidden>
         <h2 class="form-section-title">Calendar Availability</h2>
         <div class="book-strip">
           <p><strong>Book your case review</strong>Submit the form first, then choose a time with the Advanced Planning team.</p>
@@ -1559,14 +1559,14 @@ discovery_body = """
       </div>
 
       <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:var(--space-10);">Submit Discovery Form</button>
-      <p class="form-note">Submitted directly to the Advance Planning Division. You'll receive a confirmation by email with your case summary and the scheduling link.</p>
+      <p class="form-note">Submitted directly to the Advance Planning Division. You'll receive a confirmation by email with your case summary<span data-discovery-booking-inline hidden> and the scheduling link</span>.</p>
     </form>
 
     <div data-discovery-success hidden style="padding:var(--space-10);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);text-align:center;">
       <div class="eyebrow" style="justify-content:center;">Submitted</div>
       <h2 class="section-title" style="margin-top:var(--space-3);margin-bottom:var(--space-5);font-size:var(--text-xl);">Discovery form received</h2>
-      <p class="body-lg" style="margin:0 auto var(--space-8);max-width:52ch;">Thank you &mdash; the Advanced Planning team will review this case and follow up. Reserve your case review time below.</p>
-      <a class="btn btn-primary btn-lg" href="https://calendly.com/apdivision/free-consultation" target="_blank" rel="noopener noreferrer">Book Your Case Review</a>
+      <p class="body-lg" style="margin:0 auto var(--space-8);max-width:52ch;">Thank you &mdash; the Advanced Planning team will review this case and follow up.<span data-discovery-booking-inline hidden> Reserve your case review time below.</span></p>
+      <a class="btn btn-primary btn-lg" data-discovery-booking hidden href="https://calendly.com/apdivision/free-consultation" target="_blank" rel="noopener noreferrer">Book Your Case Review</a>
       <p class="form-note" data-discovery-note style="margin-top:var(--space-6);"></p>
     </div>
   </div>

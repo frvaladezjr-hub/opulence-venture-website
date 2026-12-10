@@ -770,6 +770,13 @@
   var FALLBACK_EMAIL = 'info@opulenceinvestments.net';
   var success = document.querySelector('[data-discovery-success]');
   var note = document.querySelector('[data-discovery-note]');
+  // Booking is offered only when the client's decision timeframe is 0-3 months.
+  var timeframeSelect = form ? form.querySelector('#d-timeframe') : null;
+  function syncBooking() {
+    var show = !!timeframeSelect && timeframeSelect.value === '0-3 Months';
+    document.querySelectorAll('[data-discovery-booking],[data-discovery-booking-inline]').forEach(function (el) { el.hidden = !show; });
+  }
+  if (timeframeSelect) { timeframeSelect.addEventListener('change', syncBooking); syncBooking(); }
   var submitBtn = form.querySelector('button[type="submit"]');
 
   form.querySelectorAll('.check-item input').forEach(function (box) {
