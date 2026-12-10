@@ -1712,3 +1712,15 @@ p, li, figcaption {
 .agent-resource-card.agent-calc-card p.mini-calc-note,.agent-resource-card.agent-calc-card .agent-calc-mount p{-webkit-line-clamp:unset!important;display:block}
 .agent-resource-card[hidden]{display:none}
 .agent-calc-card [hidden],.agent-calc-card[hidden]{display:none!important}
+
+/* Agent Resources category tiles */
+.agent-category-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:8px 0 28px}
+.agent-category-tile{display:flex;flex-direction:column;padding:0;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:var(--color-text);transition:border-color .2s,box-shadow .2s,transform .2s}
+.agent-category-tile img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover}
+.agent-category-tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(13,24,38,.14)}
+.agent-category-tile[aria-pressed=true]{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary)}
+.agent-category-body{display:flex;flex-direction:column;gap:4px;padding:16px 18px 18px}
+.agent-category-title{font-family:var(--font-display,inherit);font-size:22px;line-height:1.25}
+.agent-category-desc{font-size:14px;color:var(--color-text-muted)}
+.agent-category-count{margin-top:6px;font:600 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--color-primary)}
+@media(max-width:700px){.agent-category-tiles{grid-template-columns:1fr;gap:14px}}

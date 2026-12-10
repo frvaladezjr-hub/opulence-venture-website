@@ -277,6 +277,10 @@
     byId('agent-calculator-count').textContent=calcShown+(calcShown===1?' item':' items');
     byId('agent-resource-count').textContent=(shown.length+calcShown)+' of '+(resources.length+calcCards.length)+' resources';
     byId('agent-empty').hidden=shown.length+calcShown>0;
+    var totals={video:0,material:0};resources.forEach(function(r){if(totals[r.type]!==undefined)totals[r.type]++;});
+    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators']};
+    totals.calculator=calcCards.length;
+    Object.keys(labels).forEach(function(t){var n=totals[t];var el=byId('agent-category-count-'+t);if(el)el.textContent=n+' '+labels[t][n===1?0:1];});
     byId('agent-empty-title').textContent=resources.length ? 'No matching resources.' : 'Your library is ready to grow.';
     byId('agent-empty-description').textContent=resources.length
       ? 'Try a different search term or choose All resources.'
@@ -335,6 +339,12 @@
     try {await request('DELETE',null,current);} catch(_) {byId('agent-session-status').textContent='This page is locked. The server could not confirm sign-out; the previous session will expire automatically.';}
   });
   byId('agent-search').addEventListener('input',renderResources);
+  document.querySelectorAll('.agent-category-tile').forEach(function(tile){
+    tile.addEventListener('click',function(){
+      var section=byId('agent-'+tile.dataset.resourceFilter+'-section');
+      if(section&&!section.hidden)setTimeout(function(){section.scrollIntoView({block:'start',behavior:'smooth'});},0);
+    });
+  });
   document.querySelectorAll('[data-resource-filter]').forEach(function(button){
     button.addEventListener('click',function(){
       kind=this.dataset.resourceFilter;
