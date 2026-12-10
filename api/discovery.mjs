@@ -1,7 +1,8 @@
 /**
  * POST /api/discovery — Agent Discovery Form handler
  *
- * Emails the submitted case to the Advance Planning Division inbox.
+ * Emails the submitted case to the Advance Planning Division inbox, then sends the
+ * agent a confirmation with the case summary (and the booking link for 0-3 month cases).
  *
  * Required environment variable (set in Vercel → Settings → Environment Variables):
  *   RESEND_API_KEY   API key from resend.com
@@ -13,6 +14,7 @@
  */
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+const BOOKING_URL = 'https://calendly.com/apdivision/free-consultation';
 
 const NAVY = '#0f1e2e';
 const BLUE = '#1f5c8c';
@@ -116,15 +118,17 @@ function agentHtml(d, bookingUrl) {
     </td></tr>
     <tr><td style="padding:24px;font:400 14px/1.65 Arial,sans-serif;color:${MUTED};">
       <p style="margin:0 0 14px;">${esc(d.agentFirst)} — thank you for submitting <strong style="color:${NAVY};">${esc(d.clientName)}</strong> for advanced planning review.</p>
-      <p style="margin:0 0 14px;">Our team will review the case details and follow up with next steps. To move faster, book your case review now:</p>
+      ${bookingUrl ? `<p style="margin:0 0 14px;">Our team will review the case details and follow up with next steps. To move faster, book your case review now:</p>
       <p style="margin:20px 0;">
-        <a href="${esc(bookingUrl)}" style="display:inline-block;background:${BLUE};color:#ffffff;text-decoration:none;font:600 14px/1 Arial,sans-serif;padding:13px 24px;border-radius:3px;">Book Your Case Review</a>
-      </p>
+        <a href="${esc(bookingUrl)}" style="display:inline-block;background:${BLUE};color:#ffffff;text-decoration:none;font:600 14px/1 Arial,sans-serif;padding:13px 24px;border-radius:6px;">Book Your Case Review</a>
+      </p>` : `<p style="margin:0 0 20px;">Our team will review the case details and reach out to you with next steps.</p>`}
       <p style="margin:0 0 6px;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:${BLUE};">Case summary</p>
       <p style="margin:0;font:400 13px/1.7 Arial,sans-serif;">
         Client: ${esc(d.clientName)} (${esc(d.clientType)}), ${esc(d.clientState)}<br />
         Areas of need: ${esc((d.needs || []).join(', '))}<br />
-        Stage: ${esc(d.stage)}${d.timeframe ? ` &middot; Timeframe: ${esc(d.timeframe)}` : ''}
+        Stage: ${esc(d.stage)}${d.timeframe ? ` &middot; Timeframe: ${esc(d.timeframe)}` : ''}<br />
+        Advisor involved: ${esc(d.advisor)}<br />
+        Desired outcome: ${esc(d.outcome)}
       </p>
     </td></tr>
     <tr><td style="padding:16px 24px;background:#eef3f8;font:400 11px/1.6 Arial,sans-serif;color:#7c8fa0;">
@@ -219,5 +223,19 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'Submission could not be delivered.' });
   }
 
-  return res.status(200).json({ ok: true });
+  let confirmationEmail = true;
+  try {
+    await sendMail(apiKey, {
+      from,
+      to: [d.agentEmail],
+      reply_to: notifyTo,
+      subject: `We received your discovery form — ${d.clientName}`,
+      html: agentHtml(d, d.timeframe === '0-3 Months' ? BOOKING_URL : ''),
+    });
+  } catch (error) {
+    confirmationEmail = false;
+    console.error('Discovery agent confirmation failed:', error.message);
+  }
+
+  return res.status(200).json({ ok: true, confirmationEmail });
 }
