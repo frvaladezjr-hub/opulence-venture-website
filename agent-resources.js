@@ -59,6 +59,7 @@
     clearThumbs();
     if(fiaForm)fiaForm.reset();
     ['video','material'].forEach(function(t){byId('agent-'+t+'-grid').replaceChildren();byId('agent-'+t+'-section').hidden=true;});
+    closeAllCalcs();byId('agent-calculator-section').hidden=true;
     byId('agent-resource-count').textContent = '';
     byId('agent-library').hidden = true;
     byId('agent-gate').hidden = false;
@@ -103,6 +104,38 @@
     if(className) el.className=className;
     return el;
   }
+  // Calculators are public site tools, so their markup ships with the page and opens in place.
+  function closeCalc(card){
+    var mount=card.querySelector('[data-calc-mount]');
+    mount.hidden=true;card.classList.remove('is-open');
+    card.querySelector('[data-calc-close]').hidden=true;card.querySelector('[data-calc-open]').hidden=false;
+    var frame=mount.querySelector('iframe');if(frame)frame.remove();
+  }
+  function closeAllCalcs(){document.querySelectorAll('[data-calc-card].is-open').forEach(closeCalc);}
+  function openCalc(card){
+    card.classList.add('is-open');
+    var mount=card.querySelector('[data-calc-mount]');mount.hidden=false;
+    card.querySelector('[data-calc-open]').hidden=true;card.querySelector('[data-calc-close]').hidden=false;
+    var roth=mount.querySelector('[data-agent-roth-mount]');
+    if(roth&&!roth.querySelector('iframe')){
+      var frame=element('iframe',null,'agent-calc-frame');
+      frame.title='Multi-Year Roth Conversion Calculator';frame.src='calculators/roth-conversion/index.html?embed=1';
+      frame.style.height='1400px';roth.append(frame);
+    }
+    card.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-calc-card]').forEach(function(card){
+    card.querySelector('[data-calc-open]').addEventListener('click',function(){openCalc(card);});
+    card.querySelector('[data-calc-open-thumb]').addEventListener('click',function(){if(!card.classList.contains('is-open'))openCalc(card);});
+    card.querySelector('[data-calc-close]').addEventListener('click',function(){closeCalc(card);card.scrollIntoView({block:'nearest'});card.querySelector('[data-calc-open]').focus({preventScroll:true});});
+  });
+  window.addEventListener('message',function(event){
+    var frame=document.querySelector('.agent-calc-frame');
+    if(!frame||event.source!==frame.contentWindow||!event.data)return;
+    if(event.data.type==='opulence-roth-ready')frame.contentWindow.postMessage({type:'opulence-roth-theme',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',background:getComputedStyle(frame.closest('.agent-resource-card')).backgroundColor},'*');
+    if(event.data.type!=='opulence-roth-height')return;
+    var h=Number(event.data.height);if(Number.isFinite(h)&&h>=100&&h<=60000)frame.style.height=Math.ceil(h)+'px';
+  });
   function renderResources() {
     clearMedia();
     var query=byId('agent-search').value.trim().toLowerCase();
@@ -233,8 +266,17 @@
       byId('agent-'+t+'-section').hidden=n===0;
       byId('agent-'+t+'-count').textContent=n+(n===1?' item':' items');
     });
-    byId('agent-resource-count').textContent=shown.length+' of '+resources.length+' resources';
-    byId('agent-empty').hidden=shown.length>0;
+    var calcCards=Array.prototype.slice.call(document.querySelectorAll('[data-calc-card]'));
+    var calcShown=0;
+    calcCards.forEach(function(card){
+      var match=(kind==='all'||kind==='calculator')&&card.dataset.calcSearch.toLowerCase().includes(query);
+      if(!match&&card.classList.contains('is-open'))closeCalc(card);
+      card.hidden=!match;if(match)calcShown++;
+    });
+    byId('agent-calculator-section').hidden=calcShown===0;
+    byId('agent-calculator-count').textContent=calcShown+(calcShown===1?' item':' items');
+    byId('agent-resource-count').textContent=(shown.length+calcShown)+' of '+(resources.length+calcCards.length)+' resources';
+    byId('agent-empty').hidden=shown.length+calcShown>0;
     byId('agent-empty-title').textContent=resources.length ? 'No matching resources.' : 'Your library is ready to grow.';
     byId('agent-empty-description').textContent=resources.length
       ? 'Try a different search term or choose All resources.'

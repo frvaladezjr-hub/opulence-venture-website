@@ -1703,3 +1703,12 @@ p, li, figcaption {
 .agent-page button:disabled{opacity:.6;cursor:wait}
 @media(max-width:850px){.agent-library-tools{align-items:stretch;flex-direction:column}.agent-search{max-width:none}}
 @media(max-width:600px){.agent-intro h1{font-size:40px}.agent-library-heading{flex-direction:column;gap:12px}.agent-resource-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.agent-library-tools{padding:18px}.agent-filters button{flex:1;padding:10px}.agent-gate h2{font-size:28px}}
+
+/* Agent Resources calculators */
+.agent-calc-mount{min-width:0}.agent-calc-mount[hidden]{display:none}
+.agent-calc-card.is-open .agent-calc-mount .mini-calc,.agent-calc-card.is-open .agent-calc-mount .rmd-projector{margin-top:0}
+.agent-calc-frame{display:block;width:100%;border:0}
+.agent-calc-open-full{display:flex;justify-content:flex-end;margin:0 0 12px;font-size:var(--text-sm)}.agent-calc-open-full a{text-decoration:underline;text-underline-offset:3px}
+.agent-resource-card.agent-calc-card p.mini-calc-note,.agent-resource-card.agent-calc-card .agent-calc-mount p{-webkit-line-clamp:unset!important;display:block}
+.agent-resource-card[hidden]{display:none}
+.agent-calc-card [hidden],.agent-calc-card[hidden]{display:none!important}
