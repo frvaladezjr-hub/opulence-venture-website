@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
 
 <link rel="stylesheet" href="base.css" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=20261211" />
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 <meta name="robots" content="noindex,nofollow" />
@@ -323,6 +323,106 @@
   <p class="mini-calc-note">This calculator is for educational and illustrative purposes only and does not constitute tax, legal, investment, or financial advice. Actual Required Minimum Distributions are generally based on the applicable IRS rules, life expectancy factors, and the value of retirement accounts as of December 31 of the prior year. Tax laws and RMD rules may change. Investment returns are not guaranteed, and actual results will vary. Please consult with a qualified tax, legal, financial, or investment professional regarding your individual situation. All calculations are performed in your browser &mdash; no financial information you enter here is stored or transmitted.</p>
 </div></div>
 </article>
+<article class="agent-resource-card agent-resource-embedded agent-calc-card" data-calc-card data-calc-id="ss-quick-calc" data-calc-search="Social Security Quick Estimate Retirement Planning SSA Quick Calculator Estimate a client's Social Security retirement benefit at 62, full retirement age and 70 from date of birth and this year's earnings, using SSA's Quick Calculator method. calculator benefits claiming age">
+<button type="button" class="agent-thumb agent-thumb--calc has-image" aria-label="Open Social Security Quick Estimate" data-calc-open-thumb><img src="assets/images/agent-calculators/ss-quick-calc.webp" alt="" decoding="async" loading="lazy" width="640" height="360"></button>
+<span class="agent-access-tag">Calculator · Retirement Planning</span><h3>Social Security Quick Estimate</h3><p>Estimate a client&rsquo;s retirement benefit at 62, full retirement age and 70 from a birth date and this year&rsquo;s earnings, using SSA&rsquo;s Quick Calculator method.</p>
+<button type="button" class="btn btn-outline agent-load" data-calc-open>Open calculator</button>
+<button type="button" class="btn btn-outline agent-media-close" data-calc-close hidden>Close</button>
+<div class="agent-calc-mount" data-calc-mount hidden><div class="mini-calc ssq" data-ssq-calculator>
+  <p class="mini-calc-label">Social Security Quick Estimate</p>
+  <p class="ssq-desc">A rough estimate of a client&rsquo;s retirement benefit. Like SSA&rsquo;s Quick Calculator, it does not access an earnings record; it estimates past earnings from the figure you enter.</p>
+
+  <div class="ssq-form">
+    <div class="field ssq-field-dob" data-ssq-field="dob">
+      <label for="ssq-dob-m">Date of birth</label>
+      <div class="ssq-dob">
+        <input type="text" id="ssq-dob-m" maxlength="2" pattern="[0-9]*" data-ssq-digits="2" autocomplete="off" inputmode="numeric" placeholder="MM" min="1" max="12" aria-label="Birth month">
+        <span aria-hidden="true">/</span>
+        <input type="text" id="ssq-dob-d" maxlength="2" pattern="[0-9]*" data-ssq-digits="2" autocomplete="off" inputmode="numeric" placeholder="DD" min="1" max="31" aria-label="Birth day">
+        <span aria-hidden="true">/</span>
+        <input type="text" id="ssq-dob-y" maxlength="4" pattern="[0-9]*" data-ssq-digits="4" autocomplete="off" inputmode="numeric" placeholder="YYYY" min="1955" max="2010" aria-label="Birth year" class="ssq-dob-year">
+      </div>
+      <small class="error">Enter a valid date of birth.</small>
+    </div>
+    <div class="field" data-ssq-field="earnings">
+      <label for="ssq-earnings">Earnings in <span data-ssq-year-label>this year</span></label>
+      <input type="text" id="ssq-earnings" inputmode="decimal" placeholder="$60,000">
+      <small class="ssq-hint">Must be earnings covered by Social Security. Enter 0 if retired.</small>
+      <small class="error">Enter this year&rsquo;s earnings.</small>
+    </div>
+  </div>
+
+  <div class="ssq-sub" data-ssq-last-wrap hidden>
+    <p class="ssq-sub-title">Already retired? Enter the last year with covered earnings.</p>
+    <div class="ssq-row" data-ssq-field="last">
+      <div class="field"><label for="ssq-last-year">Year</label><input type="text" id="ssq-last-year" maxlength="4" pattern="[0-9]*" data-ssq-digits="4" autocomplete="off" inputmode="numeric" placeholder="2022"></div>
+      <div class="field"><label for="ssq-last-earnings">Earnings that year</label><input type="text" id="ssq-last-earnings" inputmode="decimal" placeholder="$55,000"></div>
+      <small class="error">Enter the last year and earnings.</small>
+    </div>
+  </div>
+
+  <details class="ssq-options">
+    <summary>Options: retirement date and dollars</summary>
+    <div class="ssq-options-body">
+      <div class="ssq-row" data-ssq-field="retire">
+        <div class="field"><label for="ssq-ret-m">Planned retirement month</label><input type="text" id="ssq-ret-m" maxlength="2" pattern="[0-9]*" data-ssq-digits="2" autocomplete="off" inputmode="numeric" placeholder="MM" min="1" max="12"></div>
+        <div class="field"><label for="ssq-ret-y">Year</label><input type="text" id="ssq-ret-y" maxlength="4" pattern="[0-9]*" data-ssq-digits="4" autocomplete="off" inputmode="numeric" placeholder="YYYY"></div>
+        <small class="ssq-hint">The month the client stops working and benefits begin. Leave blank to compare 62, full retirement age and 70.</small>
+        <small class="error">Enter a valid future month and year.</small>
+      </div>
+      <fieldset class="ssq-dollars">
+        <legend>Show estimates in</legend>
+        <label><input type="radio" name="ssq-dollars" value="today" checked> Today&rsquo;s dollars</label>
+        <label><input type="radio" name="ssq-dollars" value="future"> Inflated (future) dollars</label>
+      </fieldset> 
+    </div>
+  </details>
+
+  <div class="rmd-projector-actions">
+    <button type="button" class="btn btn-primary" data-ssq-calculate>Estimate benefits</button>
+    <button type="button" class="btn btn-outline" data-ssq-reset>Reset</button>
+  </div>
+
+  <div class="ssq-result" data-ssq-result hidden>
+    <div class="ssq-report">
+      <div class="ssq-report-head"><h4>Estimated Social Security Benefit</h4><span class="ssq-report-date" data-ssq-report-date></span></div>
+      <dl class="ssq-recap" data-ssq-recap></dl>
+      <p class="ssq-report-note" data-ssq-dollars-note></p>
+      <table class="ssq-report-table">
+        <caption>Retirement</caption>
+        <thead><tr><th scope="col">Retirement age</th><th scope="col">Monthly benefit amount</th></tr></thead>
+        <tbody data-ssq-ret-body></tbody>
+      </table>
+      <p class="ssq-report-note">Assumes the client keeps working until benefits begin. Full retirement age: <strong data-ssq-fra></strong>. Benefit at full retirement age (PIA) is based on average indexed monthly earnings (AIME) of <strong data-ssq-aime></strong>.</p>
+      <button type="button" class="btn btn-outline ssq-earnings-btn" data-ssq-earnings-toggle aria-expanded="false">See the earnings we used</button>
+      <div class="ssq-earnings" data-ssq-earnings hidden>
+        <p class="ssq-hint" data-ssq-table-note></p>
+        <p class="ssq-hint">Type a client&rsquo;s actual earnings from their Social Security statement into any past year to refine the estimate. <button type="button" class="ssq-link" data-ssq-clear-edits>Clear my edits</button></p>
+        <div class="rmd-table-wrap"><table class="rmd-table ssq-table"><thead><tr><th>Year</th><th>Age</th><th>Earnings</th><th>Taxable max</th><th>Index factor</th><th>Indexed</th></tr></thead><tbody data-ssq-table-body></tbody></table></div>
+      </div>
+      <table class="ssq-report-table" data-ssq-surv-table>
+        <caption>Survivors <span>If the client dies this year, certain family members may qualify for these benefits:</span></caption>
+        <thead><tr><th scope="col">Survivor</th><th scope="col">Monthly benefit amount</th></tr></thead>
+        <tbody data-ssq-surv-body></tbody>
+      </table>
+      <table class="ssq-report-table" data-ssq-dis-table>
+        <caption>Disability <span>If the client became disabled right now:</span></caption>
+        <thead><tr><th scope="col">Benefit</th><th scope="col">Monthly benefit amount</th></tr></thead>
+        <tbody data-ssq-dis-body></tbody>
+      </table>
+      <p class="ssq-report-note">Benefit estimates depend on the client&rsquo;s date of birth and earnings history. Because this estimate does not use an actual earnings record, figures are rough and may differ from the client&rsquo;s Social Security Statement.</p>
+    </div>
+  </div>
+
+  <div class="ssq-sources">
+    <p class="ssq-sources-title">Method and sources</p>
+    <p>Method modeled on the <a href="https://www.ssa.gov/OACT/quickcalc/" target="_blank" rel="noopener">SSA Quick Calculator</a>, which estimates past earnings from the latest earnings, the national average wage index and a 2% relative growth factor (<a href="https://www.ssa.gov/OACT/quickcalc/faqs.html" target="_blank" rel="noopener">SSA Quick Calculator FAQ</a>). Program figures come from SSA&rsquo;s <a href="https://www.ssa.gov/oact/cola/AWI.html" target="_blank" rel="noopener">national average wage index</a>, <a href="https://www.ssa.gov/oact/cola/cbb.html" target="_blank" rel="noopener">taxable maximums</a>, <a href="https://www.ssa.gov/OACT/COLA/bendpoints.html" target="_blank" rel="noopener">PIA bend points</a>, <a href="https://www.ssa.gov/oact/cola/colaseries.html" target="_blank" rel="noopener">cost-of-living adjustments</a> and <a href="https://ssa.gov/OACT/quickcalc/early_late.html" target="_blank" rel="noopener">early and delayed retirement rules</a>. Future-dollar estimates use the <a href="https://www.ssa.gov/oact/TR/TRassum.html" target="_blank" rel="noopener">2026 Trustees Report intermediate assumptions</a>.</p>
+    <p><a class="ssq-official" href="https://www.ssa.gov/OACT/quickcalc/" target="_blank" rel="noopener">Open the official SSA Quick Calculator &rarr;</a></p>
+  </div>
+
+  <p class="mini-calc-note">For educational and illustrative purposes only. This is not an official Social Security Administration estimate and is not affiliated with or endorsed by SSA. Estimates are rough: they assume the client has enough work credits, that all past work was covered by Social Security and that the client keeps working until benefits begin. Actual benefits depend on the client&rsquo;s full earnings record and future law changes. Clients can get their personal estimate at <a href="https://www.ssa.gov/myaccount/" target="_blank" rel="noopener">my Social Security</a>. All calculations run in your browser &mdash; nothing you enter is stored or transmitted.</p>
+</div></div>
+</article>
 </div></section>
       <div id="agent-empty" class="agent-empty" hidden><span class="agent-access-tag">Library updates</span><h3 id="agent-empty-title">Your library is ready to grow.</h3><p id="agent-empty-description">Approved materials and training videos will appear here as they are added. Check back with your agency leader for the first resources.</p></div>
       <p class="agent-session-note">This session lasts up to two hours. Refreshing or closing this page locks the library again.</p>
@@ -331,6 +431,7 @@
   </div>
 </section>
 <script src="agent-resources.js" defer></script>
+<script src="ss-quick-calc.js" defer></script>
 
 </main>
 <footer class="site-footer">
