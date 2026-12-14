@@ -80,7 +80,9 @@ function readCatalog(raw='[]') {
       if(!formats.includes(item.embed.format)||!/^[a-z0-9-]{1,60}$/.test(item.embed.id))throw new Error('Invalid embedded resource.');
       embed={id:item.embed.id,format:item.embed.format};
     }
-    return {id:String(index+1),type:item.type,title,description:text(item.description||'',1500),category:text(item.category||'General',80),...(url?{url:url.href}:{}),...(embed?{embed}:{})};
+    // Optional public tile picture that ships with the site, for items without a locked thumbnail.
+    const cover=typeof item.cover==='string'&&/^assets\/images\/agent-(training|covers)\/[a-z0-9-]{1,80}\.webp$/.test(item.cover)?item.cover:'';
+    return {id:String(index+1),type:item.type,title,...(cover?{cover}:{}),description:text(item.description||'',1500),category:text(item.category||'General',80),...(url?{url:url.href}:{}),...(embed?{embed}:{})};
   });
 }
 

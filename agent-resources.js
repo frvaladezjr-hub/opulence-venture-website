@@ -232,7 +232,8 @@
       thumb.append(img,element('span',item.embed.format==='pdf'?'PDF':'','agent-thumb-badge'));
       thumb.addEventListener('click',function(){var b=card.querySelector('.agent-load');if(b&&!b.disabled)b.click();});
       card.append(thumb);
-      loadThumb(item.embed.id,img,thumb);
+      if(item.cover){img.src=item.cover;img.width=640;img.height=360;thumb.classList.add('has-image');}
+      else loadThumb(item.embed.id,img,thumb);
     }
     card.append(element('span',(item.type==='video'?'Video':item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'));
     card.append(element('h3',item.title));
