@@ -2,7 +2,7 @@
    file: it is encrypted in agent-vault and passed in only after the passcode unlocks the page. */
 let cssLoaded=false;
 export function mountTrainer({mount,data}){
-  if(!cssLoaded){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./agent-objection-trainer.css?v=20261213',import.meta.url).href;document.head.appendChild(l);cssLoaded=true;}
+  if(!cssLoaded){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./agent-objection-trainer.css?v=20261213b',import.meta.url).href;document.head.appendChild(l);cssLoaded=true;}
   mount.innerHTML=`<div class="ot">
   <nav class="ot-tabs" role="tablist" aria-label="Objection Trainer">
     <button type="button" class="tab is-on" data-view="find" role="tab"><span class="full">Find a </span>Response</button>
@@ -184,15 +184,18 @@ function find(text){
   showMatch(r[0].o,r[0].s,others);
 }
 
-let activeCat='All',activeType='All';
+// Browse opens to the category list only; objections appear once a category is chosen
+// (or when the filter box has text). Choosing the active category again hides its list.
+let activeCat='',activeType='All';
 function renderBrowse(){
-  const cats=['All',...new Set(LIB.map(o=>o.category||'General'))];
-  $('#ot-chips').innerHTML=cats.map(c=>`<button class="${c===activeCat?'is-on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-  $('#ot-chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;renderBrowse();});
+  const cats=[...new Set(LIB.map(o=>o.category||'General'))];
+  $('#ot-chips').innerHTML=cats.map(c=>`<button class="${c===activeCat?'is-on':''}" data-cat="${esc(c)}" aria-pressed="${c===activeCat}">${esc(c)}</button>`).join('');
+  $('#ot-chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeCat=activeCat===b.dataset.cat?'':b.dataset.cat;renderBrowse();});
   $('#ot-types').innerHTML=['All','Questions','Objections'].map(c=>`<button class="${c===activeType?'is-on':''}" data-type="${c}">${c}</button>`).join('');
   $('#ot-types').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeType=b.dataset.type;renderBrowse();});
   const f=$('#ot-filter').value.toLowerCase();
-  const items=LIB.filter(o=>(activeCat==='All'||(o.category||'General')===activeCat)&&(activeType==='All'||(activeType==='Questions')===isQ(o))&&(!f||(o.objection+' '+o.aliases+' '+o.r1+' '+o.r2).toLowerCase().includes(f)));
+  if(!activeCat&&!f){$('#ot-list').innerHTML='<p class="muted">Choose a category above to see its questions and objections.</p>';return;}
+  const items=LIB.filter(o=>(!activeCat||(o.category||'General')===activeCat)&&(activeType==='All'||(activeType==='Questions')===isQ(o))&&(!f||(o.objection+' '+o.aliases+' '+o.r1+' '+o.r2).toLowerCase().includes(f)));
   $('#ot-list').innerHTML=items.length?items.map((o,i)=>`<details class="item"><summary><span>“${esc(o.objection)}”</span>${badge(o)}</summary><div class="body"><span class="chip">${esc(o.category||'General')}</span>${cue(o)}${respHTML(o,false)}</div></details>`).join(''):'<p class="muted">No objections match that filter.</p>';
 }
 
