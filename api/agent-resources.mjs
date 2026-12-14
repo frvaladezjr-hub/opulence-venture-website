@@ -51,7 +51,7 @@ function readCatalog(raw='[]') {
   const list=JSON.parse(raw);
   if(!Array.isArray(list)||list.length>300) throw new Error('Invalid catalog.');
   return list.map((item,index)=>{
-    if(!item||!['material','video'].includes(item.type)) throw new Error('Invalid resource.');
+    if(!item||!['material','video','training'].includes(item.type)) throw new Error('Invalid resource.');
     const url=item.url?new URL(item.url):null;
     if(url&&(url.protocol!=='https:'||url.username||url.password)) throw new Error('Invalid resource link.');
     if(!url&&!item.embed)throw new Error('Missing resource.');
@@ -63,7 +63,7 @@ function readCatalog(raw='[]') {
     if(!title) throw new Error('Missing title.');
     let embed;
     if(item.embed) {
-      const formats=item.type==='material'?['pdf']:['video','guide'];
+      const formats=item.type==='material'?['pdf']:item.type==='training'?['json']:['video','guide'];
       if(!formats.includes(item.embed.format)||!/^[a-z0-9-]{1,60}$/.test(item.embed.id))throw new Error('Invalid embedded resource.');
       embed={id:item.embed.id,format:item.embed.format};
     }

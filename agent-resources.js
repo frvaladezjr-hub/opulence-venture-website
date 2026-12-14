@@ -58,7 +58,7 @@
     clearMedia();
     clearThumbs();
     if(fiaForm)fiaForm.reset();
-    ['video','material'].forEach(function(t){byId('agent-'+t+'-grid').replaceChildren();byId('agent-'+t+'-section').hidden=true;});
+    ['video','material','training'].forEach(function(t){byId('agent-'+t+'-grid').replaceChildren();byId('agent-'+t+'-section').hidden=true;});
     closeAllCalcs();byId('agent-calculator-section').hidden=true;
     byId('agent-resource-count').textContent = '';
     byId('agent-library').hidden = true;
@@ -136,6 +136,61 @@
     if(event.data.type!=='opulence-roth-height')return;
     var h=Number(event.data.height);if(Number.isFinite(h)&&h>=100&&h<=60000)frame.style.height=Math.ceil(h)+'px';
   });
+  // The Objection Trainer's library is encrypted in the vault like videos and PDFs.
+  // It loads only with a valid session and is mounted in place, never stored.
+  function trainingCard(item){
+    var card=element('article',null,'agent-resource-card agent-resource-embedded agent-training-card');
+    var thumb=element('button',null,'agent-thumb agent-thumb--calc has-image');thumb.type='button';
+    thumb.setAttribute('aria-label','Open '+item.title);
+    var img=element('img');img.alt='';img.decoding='async';img.loading='lazy';img.width=640;img.height=360;
+    img.src='assets/images/agent-training/objection-trainer.webp';thumb.append(img);
+    card.append(thumb,element('span','Tool · '+item.category,'agent-access-tag'),element('h3',item.title),element('p',item.description));
+    var load=element('button','Open trainer','btn btn-outline agent-load');load.type='button';
+    var close=element('button','Close','btn btn-outline agent-media-close');close.type='button';
+    var mount=element('div',null,'agent-training-mount');
+    var status=element('p','','agent-media-status');status.setAttribute('role','status');
+    var controller=null,cleanup=null,active=true;
+    function teardown(){if(controller)controller.abort();if(cleanup){cleanup();cleanup=null;}mount.replaceChildren();}
+    mediaCleanup.push(function(){active=false;teardown();});
+    thumb.addEventListener('click',function(){if(!card.classList.contains('is-open')&&!load.disabled)load.click();});
+    close.addEventListener('click',function(){
+      teardown();close.replaceWith(load);status.textContent='';card.classList.remove('is-open');
+      load.disabled=false;load.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});
+    });
+    load.addEventListener('click',async function(){
+      load.disabled=true;status.textContent='Loading the objection library…';
+      card.classList.add('is-open');
+      controller=new AbortController();
+      var timeout=setTimeout(function(){controller.abort();},60000);
+      try{
+        var opts={headers:{Authorization:'Bearer '+token},credentials:'same-origin',cache:'no-store',signal:controller.signal};
+        var url=endpoint+'?media='+encodeURIComponent(item.embed.id);
+        var head=await fetch(url,opts);
+        if(!head.ok)throw new Error(head.status===401?'Your session has ended. Sign in again to open the trainer.':'The trainer is temporarily unavailable. Please try again.');
+        var manifest=await head.json();
+        if(manifest.transfer!=='chunks-v1'||manifest.mime!=='application/json'||!Number.isInteger(manifest.parts)||manifest.parts<1||manifest.parts>10)throw new Error('The trainer could not be loaded.');
+        var pieces=[];
+        for(var part=0;part<manifest.parts;part++){
+          var piece=await fetch(url+'&part='+part,opts);
+          if(!piece.ok)throw new Error(piece.status===401?'Your session has ended. Please sign in again.':'The trainer could not be loaded. Please try again.');
+          pieces.push(await piece.arrayBuffer());
+        }
+        var blob=new Blob(pieces);
+        if(blob.size!==manifest.size)throw new Error('The download was incomplete. Please try again.');
+        var data=JSON.parse(await blob.text());
+        if(!active)return;
+        var mod=await import(new URL('./agent-objection-trainer.mjs?v=20261213',document.baseURI).href);
+        if(!active)return;
+        cleanup=mod.mountTrainer({mount:mount,data:data.objections});
+        load.replaceWith(close);status.textContent='';
+        card.scrollIntoView({block:'start',behavior:'smooth'});
+      }catch(error){
+        if(active){status.textContent=error.name==='AbortError'?'Loading timed out. Please try again.':error.message;load.disabled=false;card.classList.remove('is-open');}
+      }finally{clearTimeout(timeout);}
+    });
+    card.append(load,mount,status);
+    return card;
+  }
   function renderResources() {
     clearMedia();
     var query=byId('agent-search').value.trim().toLowerCase();
@@ -147,9 +202,10 @@
     var shown=resources.filter(function(item) {
       return !browsing && (kind==='all'||item.type===kind) && (item.title+' '+item.description+' '+item.category).toLowerCase().includes(query);
     });
-    var grids={video:byId('agent-video-grid'),material:byId('agent-material-grid')};
-    grids.video.replaceChildren();grids.material.replaceChildren();
+    var grids={video:byId('agent-video-grid'),material:byId('agent-material-grid'),training:byId('agent-training-grid')};
+    grids.video.replaceChildren();grids.material.replaceChildren();grids.training.replaceChildren();
     shown.forEach(function(item) {
+      if(item.type==='training'){if(item.embed&&item.embed.format==='json')grids.training.append(trainingCard(item));return;}
       var grid=item.type==='video'?grids.video:grids.material;
       var card=element('article',null,'agent-resource-card');
       if(item.embed && ['video','guide','pdf'].includes(item.embed.format)) {
@@ -266,7 +322,7 @@
       link.setAttribute('aria-label',(item.type==='video'?'Watch ':'Open ')+item.title+' (opens in a new tab)');
       card.append(link); grid.append(card);
     });
-    ['video','material'].forEach(function(t){
+    ['video','material','training'].forEach(function(t){
       var n=grids[t].children.length;
       byId('agent-'+t+'-section').hidden=n===0;
       byId('agent-'+t+'-count').textContent=n+(n===1?' item':' items');
@@ -282,8 +338,8 @@
     byId('agent-calculator-count').textContent=calcShown+(calcShown===1?' item':' items');
     byId('agent-resource-count').textContent=(shown.length+calcShown)+' of '+(resources.length+calcCards.length)+' resources';
     byId('agent-empty').hidden=browsing||shown.length+calcShown>0;
-    var totals={video:0,material:0};resources.forEach(function(r){if(totals[r.type]!==undefined)totals[r.type]++;});
-    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators']};
+    var totals={video:0,material:0,training:0};resources.forEach(function(r){if(totals[r.type]!==undefined)totals[r.type]++;});
+    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators'],training:['tool','tools']};
     totals.calculator=calcCards.length;
     Object.keys(labels).forEach(function(t){var n=totals[t];var el=byId('agent-category-count-'+t);if(el)el.textContent=n+' '+labels[t][n===1?0:1];});
     byId('agent-empty-title').textContent=resources.length ? 'No matching resources.' : 'Your library is ready to grow.';
@@ -347,7 +403,7 @@
   byId('agent-search').addEventListener('input',renderResources);
   // Each category opens as its own view inside the unlocked library. A separate
   // HTML page would drop the in-memory session and ask for the passcode again.
-  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator'};
+  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator','sales-training':'training'};
   function slugFor(k){return Object.keys(views).find(function(key){return views[key]===k;})||'';}
   function showView(next,push){
     if(next===kind)return;
