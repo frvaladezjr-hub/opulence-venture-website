@@ -36,12 +36,12 @@ def body():
         </div>
       </div>
       <section id="fia-panel" class="fia-panel" aria-labelledby="fia-title" hidden></section>
-      <nav id="agent-category-tiles" class="agent-category-tiles" aria-label="Browse by category"><button type="button" class="agent-category-tile" data-resource-filter="video" aria-pressed="false"><img src="assets/images/agent-categories/financial-concepts.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">Financial Concepts</span><span class="agent-category-desc">Narrated explainer videos</span><span class="agent-category-count" id="agent-category-count-video"></span></span></button><button type="button" class="agent-category-tile" data-resource-filter="material" aria-pressed="false"><img src="assets/images/agent-categories/pdf-materials.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">PDF Materials</span><span class="agent-category-desc">Client education and agent guides</span><span class="agent-category-count" id="agent-category-count-material"></span></span></button><button type="button" class="agent-category-tile" data-resource-filter="calculator" aria-pressed="false"><img src="assets/images/agent-categories/calculators.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">Calculators</span><span class="agent-category-desc">Planning tools for client conversations</span><span class="agent-category-count" id="agent-category-count-calculator"></span></span></button><button type="button" class="agent-category-tile" data-resource-filter="training" aria-pressed="false"><img src="assets/images/agent-categories/sales-training.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">Sales Training</span><span class="agent-category-desc">Objection responses and practice</span><span class="agent-category-count" id="agent-category-count-training"></span></span></button></nav>
+      <nav id="agent-category-tiles" class="agent-category-tiles" aria-label="Browse by category"><button type="button" class="agent-category-tile" data-resource-filter="video" aria-pressed="false"><img src="assets/images/agent-categories/financial-concepts.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">Financial Concepts</span><span class="agent-category-desc">Narrated explainer videos</span><span class="agent-category-count" id="agent-category-count-video"></span></span></button><button type="button" class="agent-category-tile" data-resource-filter="material" aria-pressed="false"><img src="assets/images/agent-categories/pdf-materials.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">PDF Materials</span><span class="agent-category-desc">Client education and agent guides</span><span class="agent-category-count" id="agent-category-count-material"></span></span></button><button type="button" class="agent-category-tile" data-resource-filter="calculator" aria-pressed="false"><img src="assets/images/agent-categories/calculators.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">Calculators</span><span class="agent-category-desc">Planning tools for client conversations</span><span class="agent-category-count" id="agent-category-count-calculator"></span></span></button><button type="button" class="agent-category-tile" data-resource-filter="training" aria-pressed="false"><img src="assets/images/agent-categories/closers-corner.webp" alt="" width="800" height="450" decoding="async"><span class="agent-category-body"><span class="agent-category-title">Closers Corner</span><span class="agent-category-desc">Objection responses and field guides</span><span class="agent-category-count" id="agent-category-count-training"></span></span></button></nav>
       <div id="agent-category-bar" class="agent-category-bar" hidden><button id="agent-category-back" type="button" class="btn btn-outline">&larr; All categories</button></div>
       <p id="agent-resource-count" class="agent-help" role="status" aria-live="polite"></p>
       <section id="agent-video-section" class="agent-resource-section" aria-labelledby="agent-video-title" hidden><div class="agent-resource-section-head"><h3 id="agent-video-title">Financial Concepts</h3><span id="agent-video-count" class="agent-resource-section-count"></span></div><div id="agent-video-grid" class="agent-resource-grid"></div></section>
       <section id="agent-material-section" class="agent-resource-section" aria-labelledby="agent-material-title" hidden><div class="agent-resource-section-head"><h3 id="agent-material-title">PDF Materials</h3><span id="agent-material-count" class="agent-resource-section-count"></span></div><div id="agent-material-grid" class="agent-resource-grid"></div></section>
-      <section id="agent-training-section" class="agent-resource-section" aria-labelledby="agent-training-title" hidden><div class="agent-resource-section-head"><h3 id="agent-training-title">Sales Training</h3><span id="agent-training-count" class="agent-resource-section-count"></span></div><div id="agent-training-grid" class="agent-resource-grid"></div></section>
+      <section id="agent-training-section" class="agent-resource-section" aria-labelledby="agent-training-title" hidden><div class="agent-resource-section-head"><h3 id="agent-training-title">Closers Corner</h3><span id="agent-training-count" class="agent-resource-section-count"></span></div><div id="agent-training-grid" class="agent-resource-grid"></div></section>
       <section id="agent-calculator-section" class="agent-resource-section" aria-labelledby="agent-calculator-title" hidden><div class="agent-resource-section-head"><h3 id="agent-calculator-title">Calculators</h3><span id="agent-calculator-count" class="agent-resource-section-count"></span></div><div id="agent-calculator-grid" class="agent-resource-grid">
 <article class="agent-resource-card agent-resource-embedded agent-calc-card" data-calc-card data-calc-id="roth-conversion" data-calc-search="Roth Conversion Calculator Retirement Planning Build a ten-year Roth conversion plan that shows tax brackets, IRMAA Medicare thresholds and the long-term tax picture. calculator">
 <button type="button" class="agent-thumb agent-thumb--calc has-image" aria-label="Open Roth Conversion Calculator" data-calc-open-thumb><img src="assets/images/agent-calculators/roth-conversion.webp" alt="" decoding="async" loading="lazy" width="640" height="360"></button>
@@ -336,11 +336,37 @@ def body():
 </article>
 </div></section>
       <div id="agent-empty" class="agent-empty" hidden><span class="agent-access-tag">Library updates</span><h3 id="agent-empty-title">Your library is ready to grow.</h3><p id="agent-empty-description">Approved materials and training videos will appear here as they are added. Check back with your agency leader for the first resources.</p></div>
-      <p class="agent-session-note">This session lasts up to two hours. Refreshing or closing this page locks the library again.</p>
+      <p class="agent-session-note">One sign-in opens every Agent Resources page for up to two hours. Sign out when you finish, especially on a shared computer.</p>
     </section>
     <p id="agent-session-status" class="agent-help" role="status" aria-live="polite"></p>
   </div>
 </section>
-<script src="agent-resources.js?v=20261213" defer></script>
+<script src="agent-resources.js?v=20261213e" defer></script>
 <script src="ss-quick-calc.js" defer></script>
+"""
+
+
+def item_body():
+    """Shell for a single resource on its own page. The item is chosen by ?id= after sign-in."""
+    full=body()
+    gate=full[full.index('    <div id="agent-gate"'):full.index('    <section id="agent-library"')]
+    return """
+<section class="agent-page agent-item-page" aria-labelledby="agent-title">
+  <div class="container--wide agent-container">
+    <div class="agent-intro">
+      <div class="eyebrow">OPULENCE VENTURE GROUP · AGENT ACCESS</div>
+      <h1 id="agent-title">Agent Resources</h1>
+    </div>
+""" + gate + """    <section id="agent-item" class="agent-library agent-item" aria-label="Resource" hidden>
+      <div class="agent-item-bar">
+        <a id="agent-item-back" class="btn btn-outline" href="agent-resources.html">&larr; Back to library</a>
+        <button id="agent-signout" class="btn btn-outline" type="button">Sign out</button>
+      </div>
+      <div id="agent-item-mount" class="agent-item-mount"></div>
+      <p class="agent-session-note">One sign-in opens every Agent Resources page for up to two hours. Sign out when you finish, especially on a shared computer.</p>
+    </section>
+    <p id="agent-session-status" class="agent-help" role="status" aria-live="polite"></p>
+  </div>
+</section>
+<script src="agent-resources.js?v=20261213e" defer></script>
 """

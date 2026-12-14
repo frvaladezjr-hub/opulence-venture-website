@@ -34,3 +34,10 @@ listed in `agent-vault/thumbs.bin` (label `thumbs`, `{version:1,thumbs:{<embed i
 decrypted with the `AGENT_THUMB_KEY` environment variable (64 hex characters, separate from `AGENT_MEDIA_KEY`).
 Resources without a thumbnail fall back to a branded gradient tile. Vercel stores the key as sensitive, so to add
 thumbnails later, generate a new key, re-encrypt every thumbnail and `thumbs.bin`, and replace `AGENT_THUMB_KEY`.
+
+## Single sign-in and resource pages
+
+Signing in sets an `opulence_agent` cookie (HttpOnly, Secure, SameSite=Strict, two hours) that every Agent Resources page
+and the FIA form accept, so agents enter the passcode once. Each video, PDF and the Objection Trainer also opens on its own
+page at `agent-resource.html?id=<embed id>`. Sign out revokes the session and clears the cookie. Private previews cannot
+use the cookie, so they keep their test session in the tab instead.

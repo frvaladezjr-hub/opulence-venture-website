@@ -5,6 +5,19 @@ const TTL=7200;
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const MAX_BODY=1024;
 const prefix='opulence:agent:v1:';
+// One sign-in covers every Agent Resources page through a private, HttpOnly
+// cookie. Page scripts cannot read it, and the server checks it on every request.
+export const SESSION_COOKIE='opulence_agent';
+export function sessionToken(req){
+  const bearer=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(String(req.headers.authorization||''));
+  if(bearer)return bearer[1];
+  const cookie=String(req.headers.cookie||'').split(';').map(part=>part.trim()).find(part=>part.startsWith(SESSION_COOKIE+'='));
+  const value=cookie?cookie.slice(SESSION_COOKIE.length+1):'';
+  return /^[A-Za-z0-9_-]{43}$/.test(value)?value:'';
+}
+function sessionCookie(token,maxAge){
+  return `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
+}
 const LIMIT_LUA=`
 local a = redis.call('INCR', KEYS[1])
 if a == 1 then redis.call('EXPIRE', KEYS[1], 900) end
@@ -41,9 +54,9 @@ export function redisStore(env) {
 // Used by authenticated agent-only forms without exposing passcodes to clients.
 export async function authorizeAgent(req,{env=process.env,store=null,now=Date.now}={}) {
   if(!/^\d{4}$/.test(env.AGENT_ACCESS_CODE||'')||(env.AGENT_SESSION_SECRET||'').length<32)throw new Error('Access not configured');
-  const match=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(String(req.headers.authorization||''));
-  if(!match)return false;
-  const session=await (store||redisStore(env)).get(sha(match[1]));
+  const token=sessionToken(req);
+  if(!token)return false;
+  const session=await (store||redisStore(env)).get(sha(token));
   const version=createHmac('sha256',env.AGENT_SESSION_SECRET).update('version:'+env.AGENT_ACCESS_CODE).digest('hex');
   return Boolean(session&&session.expiresAt>now()&&session.version===version);
 }
@@ -63,11 +76,13 @@ function readCatalog(raw='[]') {
     if(!title) throw new Error('Missing title.');
     let embed;
     if(item.embed) {
-      const formats=item.type==='material'?['pdf']:item.type==='training'?['json']:['video','guide'];
+      const formats=item.type==='material'?['pdf']:item.type==='training'?['json','pdf']:['video','guide'];
       if(!formats.includes(item.embed.format)||!/^[a-z0-9-]{1,60}$/.test(item.embed.id))throw new Error('Invalid embedded resource.');
       embed={id:item.embed.id,format:item.embed.format};
     }
-    return {id:String(index+1),type:item.type,title,description:text(item.description||'',1500),category:text(item.category||'General',80),...(url?{url:url.href}:{}),...(embed?{embed}:{})};
+    // Optional public tile picture that ships with the site, for items without a locked thumbnail.
+    const cover=typeof item.cover==='string'&&/^assets\/images\/agent-(training|covers)\/[a-z0-9-]{1,80}\.webp$/.test(item.cover)?item.cover:'';
+    return {id:String(index+1),type:item.type,title,...(cover?{cover}:{}),description:text(item.description||'',1500),category:text(item.category||'General',80),...(url?{url:url.href}:{}),...(embed?{embed}:{})};
   });
 }
 
@@ -108,15 +123,16 @@ export function createHandler({env=process.env,store=null,preview=false,now=Date
         const token=randomBytes(32).toString('base64url');
         const expiresAt=now()+TTL*1000;
         await db.set(sha(token),{version,expiresAt},TTL);
-        return res.status(200).json({token,expiresAt});
+        res.setHeader('Set-Cookie',sessionCookie(token,TTL));
+        // Private previews run on another origin, so they keep a tab-scoped token instead.
+        return res.status(200).json(preview?{token,expiresAt}:{expiresAt});
       }
-      const authorization=String(req.headers.authorization||'');
-      const match=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization);
-      if(!match)return res.status(401).json({error:'Access required.'});
-      const key=sha(match[1]);
+      const token=sessionToken(req);
+      if(!token){if(req.method==='DELETE')res.setHeader('Set-Cookie',sessionCookie('',0));return res.status(401).json({error:'Access required.'});}
+      const key=sha(token);
       const session=await db.get(key);
-      if(!session || session.expiresAt<=now() || session.version!==version)return res.status(401).json({error:'Session expired.'});
-      if(req.method==='DELETE'){await db.remove(key);return res.status(200).json({ok:true});}
+      if(!session || session.expiresAt<=now() || session.version!==version){res.setHeader('Set-Cookie',sessionCookie('',0));return res.status(401).json({error:'Session expired.'});}
+      if(req.method==='DELETE'){await db.remove(key);res.setHeader('Set-Cookie',sessionCookie('',0));return res.status(200).json({ok:true});}
       const resources=readCatalog(catalogLoader?await catalogLoader():env.AGENT_RESOURCE_CATALOG||'[]');
       const params=new URL(req.url||'/', 'https://agent.invalid').searchParams;
       const thumbId=params.get('thumb');
@@ -132,7 +148,7 @@ export function createHandler({env=process.env,store=null,preview=false,now=Date
         if(!mediaLoader)return res.status(503).json({error:'Media storage is not configured.'});
         return await mediaLoader(item.embed,req,res);
       }
-      return res.status(200).json({resources});
+      return res.status(200).json({resources,expiresAt:session.expiresAt});
     } catch {
       // No passcodes, tokens, catalog contents, or provider response bodies in logs.
       return res.status(503).json({error:'Agent access is temporarily unavailable.'});
