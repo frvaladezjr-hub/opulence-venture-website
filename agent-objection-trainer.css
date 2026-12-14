@@ -111,3 +111,6 @@
 .agent-resource-card .ot .resp p{margin:0 0 10px}
 .agent-resource-card .ot .card{margin-top:22px}
 .ot #ot-list>.muted{margin:14px 0 4px}
+.ot .ans-row{display:flex;gap:10px;align-items:stretch}
+.ot .ans-row textarea{flex:1 1 0;min-width:0}
+.ot .ans-row .mic{align-self:flex-start;height:50px}
