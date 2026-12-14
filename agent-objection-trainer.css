@@ -111,6 +111,7 @@
 .agent-resource-card .ot .resp p{margin:0 0 10px}
 .agent-resource-card .ot .card{margin-top:22px}
 .ot #ot-list>.muted{margin:14px 0 4px}
-.ot .ans-row{display:flex;gap:10px;align-items:stretch}
-.ot .ans-row textarea{flex:1 1 0;min-width:0}
-.ot .ans-row .mic{align-self:flex-start;height:50px}
+.ot .ans-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ot .ans-head label{margin:0}
+.ot .ans-head .mic{width:44px;height:44px;flex:0 0 44px}
+.ot .ans-head .mic[hidden]{display:none}

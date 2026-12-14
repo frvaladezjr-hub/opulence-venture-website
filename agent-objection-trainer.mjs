@@ -2,7 +2,7 @@
    file: it is encrypted in agent-vault and passed in only after the passcode unlocks the page. */
 let cssLoaded=false;
 export function mountTrainer({mount,data}){
-  if(!cssLoaded){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./agent-objection-trainer.css?v=20261213c',import.meta.url).href;document.head.appendChild(l);cssLoaded=true;}
+  if(!cssLoaded){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./agent-objection-trainer.css?v=20261213d',import.meta.url).href;document.head.appendChild(l);cssLoaded=true;}
   mount.innerHTML=`<div class="ot">
   <nav class="ot-tabs" role="tablist" aria-label="Objection Trainer">
     <button type="button" class="tab is-on" data-view="find" role="tab"><span class="full">Find a </span>Response</button>
@@ -39,11 +39,11 @@ export function mountTrainer({mount,data}){
         <div class="guess-btns"><button type="button" class="btn ghost sm" data-guess="q">Client Question</button><button type="button" class="btn ghost sm" data-guess="o">Objection</button></div>
         <p id="ot-p-guess-out" class="guess-out"></p>
       </div>
-      <label for="ot-p-ans">Your response</label>
-      <div class="ans-row">
-        <textarea id="ot-p-ans" rows="5" placeholder="Answer the way you would on the call, then reveal the library response to compare."></textarea>
+      <div class="ans-head">
+        <label for="ot-p-ans">Your response</label>
         <button class="mic" id="ot-p-mic" type="button" aria-label="Speak your response" title="Speak your response" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg></button>
       </div>
+      <textarea id="ot-p-ans" rows="5" placeholder="Answer the way you would on the call, then reveal the library response to compare."></textarea>
       <p id="ot-p-mic-status" class="mic-status" role="status" hidden></p>
       <div class="p-actions">
         <button type="button" id="ot-p-reveal" class="btn">Reveal Library Response</button>
