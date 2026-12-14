@@ -14,7 +14,11 @@ async function call(handler,method='GET',body=null,token='',extra={}){
   if(token)headers.authorization='Bearer '+token;
   const req={method,body,headers};
   const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v;},status(c){this.code=c;return this;},json(d){this.data=d;return this;}};
-  await handler(req,res);return res;
+  await handler(req,res);
+  // Production sign-in returns the session only as an HttpOnly cookie; expose it for the remaining assertions.
+  const cookie=/^opulence_agent=([A-Za-z0-9_-]{43});/.exec(res.headers['Set-Cookie']||'');
+  if(cookie&&res.data&&!res.data.token)res.data={...res.data,token:cookie[1],viaCookie:true};
+  return res;
 }
 test('locked library discloses no metadata, unauthorized token is rejected',async()=>{
   const handler=createHandler({env:fixture,store:store()});
@@ -113,4 +117,23 @@ test('private PDF material needs no public URL and rejects a video format',async
   assert.equal(response.data.resources[0].url,undefined);
   env.AGENT_RESOURCE_CATALOG=JSON.stringify([{...item,embed:{...item.embed,format:'video'}}]);
   assert.equal((await call(handler,'GET',null,login.data.token)).code,503);
+});
+
+test('one sign-in is a private cookie that every agent page can reuse',async()=>{
+  const handler=createHandler({env:fixture,store:store()});
+  const login=await call(handler,'POST',{code:'0427'});
+  assert.equal(login.code,200);assert.equal(login.data.viaCookie,true);
+  const flags=login.headers['Set-Cookie'];
+  for(const flag of ['HttpOnly','Secure','SameSite=Strict','Path=/','Max-Age=7200'])assert.ok(flags.includes(flag),flag);
+  const library=await call(handler,'GET',null,'',{cookie:'other=1; opulence_agent='+login.data.token});
+  assert.equal(library.code,200);assert.equal(library.data.resources.length,2);assert.ok(Number.isFinite(library.data.expiresAt));
+  const out=await call(handler,'DELETE',null,'',{cookie:'opulence_agent='+login.data.token});
+  assert.equal(out.code,200);assert.ok(out.headers['Set-Cookie'].includes('Max-Age=0'));
+  assert.equal((await call(handler,'GET',null,'',{cookie:'opulence_agent='+login.data.token})).code,401);
+  assert.equal((await call(handler,'GET',null,'',{cookie:'opulence_agent=short'})).code,401);
+});
+test('private previews still receive a tab-scoped token',async()=>{
+  const handler=createHandler({env:fixture,store:store(),preview:true});
+  const login=await call(handler,'POST',{code:'0427'});
+  assert.equal(login.data.token.length,43);assert.equal(login.data.viaCookie,undefined);
 });

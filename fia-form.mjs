@@ -1,6 +1,8 @@
 import {STATES,MONEY_TYPES,GENDERS,GOALS} from './fia-options.mjs';
 
 export function mountFiaForm({endpoint,getToken,onExpired}){
+  // getToken returns a bearer token in previews, or 'cookie' when the private sign-in cookie is in use.
+  const authHeaders=()=>{const t=getToken();return t&&t!=='cookie'?{Authorization:'Bearer '+t}:{};};
   const panel=document.getElementById('fia-panel'),open=document.getElementById('fia-open');
   if(!panel||!open)return {reset(){}};
   const input=(name,label,type='text',extra='')=>`<div class="fia-field"><label for="fia-${name}">${label}</label><input id="fia-${name}" name="${name}" type="${type}" required ${extra}></div>`;
@@ -62,7 +64,7 @@ export function mountFiaForm({endpoint,getToken,onExpired}){
     panel.hidden=false;open.setAttribute('aria-expanded','true');byId('title').focus();
     const current=revision;
     try{
-      const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+getToken()},cache:'no-store'});
+      const response=await fetch(endpoint,{headers:authHeaders(),cache:'no-store'});
       const data=await response.json();
       if(current!==revision)return;
       if(response.status===401){onExpired();return;}
@@ -85,7 +87,7 @@ export function mountFiaForm({endpoint,getToken,onExpired}){
     submit.disabled=true;submit.textContent='Submitting…';
     form.querySelectorAll('fieldset').forEach(field=>{field.disabled=true;});
     try{
-      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+getToken()},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});
       let data;try{data=await response.json();}catch{throw new Error('We could not confirm submission. Please try again.');}
       if(current!==revision)return;
       if(response.status===401){onExpired();return;}

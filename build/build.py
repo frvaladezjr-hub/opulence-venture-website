@@ -1605,3 +1605,13 @@ page(
     agent_resources_body(),
     jsonld='<meta name="robots" content="noindex,nofollow" />',
 )
+
+from agent_resources import item_body as agent_item_body
+page(
+    "agent-resource.html",
+    "Agent Resources | Opulence Venture Group",
+    "Passcode access to an approved Opulence Venture Group agent resource.",
+    "assets/images/contact-lobby.webp",
+    agent_item_body(),
+    jsonld='<meta name="robots" content="noindex,nofollow" />',
+)

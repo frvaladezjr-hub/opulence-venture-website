@@ -336,11 +336,37 @@ def body():
 </article>
 </div></section>
       <div id="agent-empty" class="agent-empty" hidden><span class="agent-access-tag">Library updates</span><h3 id="agent-empty-title">Your library is ready to grow.</h3><p id="agent-empty-description">Approved materials and training videos will appear here as they are added. Check back with your agency leader for the first resources.</p></div>
-      <p class="agent-session-note">This session lasts up to two hours. Refreshing or closing this page locks the library again.</p>
+      <p class="agent-session-note">One sign-in opens every Agent Resources page for up to two hours. Sign out when you finish, especially on a shared computer.</p>
     </section>
     <p id="agent-session-status" class="agent-help" role="status" aria-live="polite"></p>
   </div>
 </section>
-<script src="agent-resources.js?v=20261213b" defer></script>
+<script src="agent-resources.js?v=20261213d" defer></script>
 <script src="ss-quick-calc.js" defer></script>
+"""
+
+
+def item_body():
+    """Shell for a single resource on its own page. The item is chosen by ?id= after sign-in."""
+    full=body()
+    gate=full[full.index('    <div id="agent-gate"'):full.index('    <section id="agent-library"')]
+    return """
+<section class="agent-page agent-item-page" aria-labelledby="agent-title">
+  <div class="container--wide agent-container">
+    <div class="agent-intro">
+      <div class="eyebrow">OPULENCE VENTURE GROUP · AGENT ACCESS</div>
+      <h1 id="agent-title">Agent Resources</h1>
+    </div>
+""" + gate + """    <section id="agent-item" class="agent-library agent-item" aria-label="Resource" hidden>
+      <div class="agent-item-bar">
+        <a id="agent-item-back" class="btn btn-outline" href="agent-resources.html">&larr; Back to library</a>
+        <button id="agent-signout" class="btn btn-outline" type="button">Sign out</button>
+      </div>
+      <div id="agent-item-mount" class="agent-item-mount"></div>
+      <p class="agent-session-note">One sign-in opens every Agent Resources page for up to two hours. Sign out when you finish, especially on a shared computer.</p>
+    </section>
+    <p id="agent-session-status" class="agent-help" role="status" aria-live="polite"></p>
+  </div>
+</section>
+<script src="agent-resources.js?v=20261213d" defer></script>
 """
