@@ -205,8 +205,8 @@
     var grids={video:byId('agent-video-grid'),material:byId('agent-material-grid'),training:byId('agent-training-grid')};
     grids.video.replaceChildren();grids.material.replaceChildren();grids.training.replaceChildren();
     shown.forEach(function(item) {
-      if(item.type==='training'){if(item.embed&&item.embed.format==='json')grids.training.append(trainingCard(item));return;}
-      var grid=item.type==='video'?grids.video:grids.material;
+      if(item.type==='training'&&item.embed&&item.embed.format==='json'){grids.training.append(trainingCard(item));return;}
+      var grid=item.type==='video'?grids.video:item.type==='training'?grids.training:grids.material;
       var card=element('article',null,'agent-resource-card');
       if(item.embed && ['video','guide','pdf'].includes(item.embed.format)) {
         var thumb=element('button',null,'agent-thumb agent-thumb--'+(item.embed.format==='pdf'?'pdf':'video'));
@@ -218,7 +218,7 @@
         card.append(thumb);
         loadThumb(item.embed.id,img,thumb);
       }
-      card.append(element('span',(item.type==='video'?'Video':'Material')+' · '+item.category,'agent-access-tag'));
+      card.append(element('span',(item.type==='video'?'Video':item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'));
       card.append(element('h3',item.title));
       card.append(element('p',item.description));
       if(item.embed && ['video','guide','pdf'].includes(item.embed.format)) {
@@ -339,7 +339,7 @@
     byId('agent-resource-count').textContent=(shown.length+calcShown)+' of '+(resources.length+calcCards.length)+' resources';
     byId('agent-empty').hidden=browsing||shown.length+calcShown>0;
     var totals={video:0,material:0,training:0};resources.forEach(function(r){if(totals[r.type]!==undefined)totals[r.type]++;});
-    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators'],training:['tool','tools']};
+    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators'],training:['resource','resources']};
     totals.calculator=calcCards.length;
     Object.keys(labels).forEach(function(t){var n=totals[t];var el=byId('agent-category-count-'+t);if(el)el.textContent=n+' '+labels[t][n===1?0:1];});
     byId('agent-empty-title').textContent=resources.length ? 'No matching resources.' : 'Your library is ready to grow.';
@@ -403,7 +403,7 @@
   byId('agent-search').addEventListener('input',renderResources);
   // Each category opens as its own view inside the unlocked library. A separate
   // HTML page would drop the in-memory session and ask for the passcode again.
-  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator','sales-training':'training'};
+  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator','closers-corner':'training'};
   function slugFor(k){return Object.keys(views).find(function(key){return views[key]===k;})||'';}
   function showView(next,push){
     if(next===kind)return;
