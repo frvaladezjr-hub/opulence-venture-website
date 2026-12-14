@@ -204,7 +204,7 @@
         if(blob.size!==manifest.size)throw new Error('The download was incomplete. Please try again.');
         var data=JSON.parse(await blob.text());
         if(!active)return;
-        var mod=await import(new URL('./agent-objection-trainer.mjs?v=20261213b',document.baseURI).href);
+        var mod=await import(new URL('./agent-objection-trainer.mjs?v=20261213d',document.baseURI).href);
         if(!active)return;
         cleanup=mod.mountTrainer({mount:mount,data:data.objections});
         load.replaceWith(close);status.textContent='';

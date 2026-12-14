@@ -2,7 +2,7 @@
    file: it is encrypted in agent-vault and passed in only after the passcode unlocks the page. */
 let cssLoaded=false;
 export function mountTrainer({mount,data}){
-  if(!cssLoaded){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./agent-objection-trainer.css?v=20261213b',import.meta.url).href;document.head.appendChild(l);cssLoaded=true;}
+  if(!cssLoaded){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./agent-objection-trainer.css?v=20261213d',import.meta.url).href;document.head.appendChild(l);cssLoaded=true;}
   mount.innerHTML=`<div class="ot">
   <nav class="ot-tabs" role="tablist" aria-label="Objection Trainer">
     <button type="button" class="tab is-on" data-view="find" role="tab"><span class="full">Find a </span>Response</button>
@@ -39,8 +39,12 @@ export function mountTrainer({mount,data}){
         <div class="guess-btns"><button type="button" class="btn ghost sm" data-guess="q">Client Question</button><button type="button" class="btn ghost sm" data-guess="o">Objection</button></div>
         <p id="ot-p-guess-out" class="guess-out"></p>
       </div>
-      <label for="ot-p-ans">Your response</label>
+      <div class="ans-head">
+        <label for="ot-p-ans">Your response</label>
+        <button class="mic" id="ot-p-mic" type="button" aria-label="Speak your response" title="Speak your response" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg></button>
+      </div>
       <textarea id="ot-p-ans" rows="5" placeholder="Answer the way you would on the call, then reveal the library response to compare."></textarea>
+      <p id="ot-p-mic-status" class="mic-status" role="status" hidden></p>
       <div class="p-actions">
         <button type="button" id="ot-p-reveal" class="btn">Reveal Library Response</button>
         <button type="button" id="ot-p-next" class="btn ghost">Next Objection</button>
@@ -256,8 +260,46 @@ $('#ot-filter').oninput=renderBrowse;
   };
 })();
 
+/* Voice input for practice answers: keeps listening until the agent taps the mic again,
+   and adds what they say to anything already typed. */
+let stopPracticeMic=()=>{};
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const mic=$('#ot-p-mic'); if(!SR||!mic) return;
+  mic.hidden=false;
+  const box=$('#ot-p-ans'), st=$('#ot-p-mic-status'), ph=box.placeholder;
+  const say=(m,warn)=>{st.textContent=m; st.hidden=!m; st.classList.toggle('warn',!!warn);};
+  const MSG={'not-allowed':'Microphone access is blocked. Allow the microphone for this site in your browser settings, then tap the mic again.',
+    'service-not-allowed':'Voice input is turned off in this browser. You can still type your response.',
+    'audio-capture':'No microphone was found. Check that one is connected, or type your response.',
+    'network':'Voice input needs an internet connection. Check your connection, or type your response.',
+    'no-speech':"Didn't catch that. Tap the mic and try again."};
+  let rec=null, err=null, base='', wanted=false;
+  const reset=()=>{mic.classList.remove('is-on');mic.setAttribute('aria-label','Speak your response');mic.title='Speak your response';box.placeholder=ph;rec=null;};
+  const start=()=>{
+    err=null; rec=new SR(); rec.lang='en-US'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
+    base=box.value.trim(); if(base)base+=' ';
+    rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;box.value=base+t.trim();};
+    rec.onerror=e=>{err=e.error; if(e.error!=='aborted'&&!(e.error==='no-speech'&&box.value.trim())) say(MSG[e.error]||'Voice input stopped. Tap the mic to try again, or type your response.',true);};
+    // Some browsers end a session after a long pause; keep listening until the agent taps stop.
+    rec.onend=()=>{ if(wanted&&!err){try{start();return;}catch(_){}} wanted=false; reset(); if(!err)say(''); };
+    rec.start();
+  };
+  stopPracticeMic=()=>{wanted=false; if(rec)rec.abort(); reset(); say('');};
+  mic.onclick=()=>{
+    if(rec){wanted=false;rec.stop();return;}
+    wanted=true;
+    try{start();}catch(x){wanted=false;reset();say('Voice input could not start. Tap the mic to try again.',true);return;}
+    mic.classList.add('is-on'); mic.setAttribute('aria-label','Stop listening'); mic.title='Stop listening';
+    if(!box.value.trim())box.placeholder='Listening...';
+    say('Listening. Give your response as you would on the call, then tap the mic to stop.');
+  };
+})();
+$('#ot-p-next').addEventListener('click',()=>stopPracticeMic(),true);
+$('#ot-p-reveal').addEventListener('click',()=>stopPracticeMic(),true);
+
   LIB=(Array.isArray(data)?data:[]).filter(o=>o&&o.objection&&o.r1&&!/^no$/i.test(o.active||'yes'));
   buildIndex();shuffle();renderBrowse();renderPractice();
   $('#ot-status').textContent=LIB.length+' objections in the library';
-  return function cleanup(){mount.replaceChildren();LIB=[];};
+  return function cleanup(){stopPracticeMic();mount.replaceChildren();LIB=[];};
 }
