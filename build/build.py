@@ -1368,7 +1368,7 @@ NEED_OPTIONS = [
     "Retirement Income Optimization",
     "Premium Financing / Large Life Insurance Cases",
     "Executive Benefits or Key Person Planning",
-    "Prime Corporate Services (Entity Creation, Fundability, Tax Services)",
+    "Prime Corporate Services (Entity Creation, Estate Planning, Corporate Credit, Tax Services)",
     "Preventative Care Benefits Program (FICA Tax Reduction)",
 ]
 
