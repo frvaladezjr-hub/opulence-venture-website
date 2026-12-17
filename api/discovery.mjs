@@ -11,6 +11,8 @@
  *   MAIL_FROM        Sender, e.g. "Opulence Venture Group <no-reply@opulenceventuregroup.com>"
  *                    Defaults to Resend's shared testing sender until the domain is verified.
  *   NOTIFY_TO        Where submissions are delivered. Defaults to info@opulenceinvestments.net.
+ *   RESEND_TO        Office addresses that always receive their copy through Resend, even when
+ *                    CASE_EMAIL_VIA is "gmail". Defaults to info@opulenceinvestments.net.
  *
  * Case documents (optional; see api/CASE-DOCUMENTS-SETUP.md):
  *   CASE_SCRIPT_URL     Google Apps Script web app that creates the case folder in Google Drive,
@@ -326,15 +328,26 @@ export default async function handler(req, res) {
     return sendMail(apiKey, { from, ...message });
   };
 
-  try {
-    await deliver({
-      to: notifyTo.split(',').map((x) => x.trim()).filter(Boolean),
-      reply_to: d.agentEmail,
-      subject: `Advanced Planning Discovery — ${d.clientName} (${d.clientType})`,
-      html: internalHtml(d, folderUrl),
-    });
-  } catch (error) {
-    console.error('Discovery notification failed:', error.message);
+  // Office copy. Addresses listed in RESEND_TO (default info@opulenceinvestments.net)
+  // always go through Resend, which that inbox accepts; the rest use the normal route.
+  const officeAll = notifyTo.split(',').map((x) => x.trim()).filter(Boolean);
+  const resendOnly = useGmail && apiKey
+    ? (process.env.RESEND_TO || 'info@opulenceinvestments.net').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)
+    : [];
+  const officeResend = officeAll.filter((x) => resendOnly.includes(x.toLowerCase()));
+  const officeOther = officeAll.filter((x) => !resendOnly.includes(x.toLowerCase()));
+  const officeMsg = {
+    reply_to: d.agentEmail,
+    subject: `Advanced Planning Discovery — ${d.clientName} (${d.clientType})`,
+    html: internalHtml(d, folderUrl),
+  };
+  const officeSends = [];
+  if (officeResend.length) officeSends.push(sendMail(apiKey, { from, to: officeResend, ...officeMsg }));
+  if (officeOther.length) officeSends.push(deliver({ to: officeOther, ...officeMsg }));
+  const officeResults = await Promise.allSettled(officeSends);
+  officeResults.filter((r) => r.status === 'rejected')
+    .forEach((r) => console.error('Discovery notification failed:', r.reason && r.reason.message));
+  if (!officeResults.some((r) => r.status === 'fulfilled')) {
     return res.status(502).json({ error: 'Submission could not be delivered.' });
   }
 
