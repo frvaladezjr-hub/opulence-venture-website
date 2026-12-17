@@ -1560,7 +1560,7 @@ discovery_body = """
       </div>
 
       <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:var(--space-10);">Submit Discovery Form</button>
-      <p class="form-note">Submitted directly to the Advance Planning Division. You'll receive a confirmation by email with your case summary<span data-discovery-booking-inline hidden> and the scheduling link</span>.</p>
+      <p class="form-note">Submitted directly to the Advance Planning Division. You'll receive a confirmation by email with your case summary, a document checklist and a secure link to upload case documents<span data-discovery-booking-inline hidden>, plus the scheduling link</span>.</p>
     </form>
 
     <div data-discovery-success hidden style="padding:var(--space-10);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);text-align:center;">
@@ -1594,6 +1594,82 @@ page(
     "Licensed agents can submit a client case for advanced planning review with the Opulence Venture Group Advance Planning Division.",
     "assets/images/contact-lobby.webp",
     discovery_body,
+    active="contact.html",
+)
+
+case_upload_body = """
+<section class="page-header">
+  <div class="page-header-media"><img src="assets/images/contact-lobby.webp" alt="" loading="eager" decoding="async" width="1920" height="1200" /></div>
+  <div class="container--wide">
+    __BREADCRUMB__
+    <div class="page-header-content">
+      <div class="eyebrow">Advance Planning Division</div>
+      <h1>Upload Case Documents</h1>
+      <p>Send the documents for your case straight to the Advanced Planning team's secure case folder.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:var(--content-default);">
+    <div class="cu-message" data-cu-message hidden></div>
+    <div data-cu-app hidden>
+      <div class="cu-case">
+        <div class="cu-case-row"><span>Client</span><strong data-cu-client></strong></div>
+        <div class="cu-case-row"><span>Agent</span><strong data-cu-agent></strong></div>
+        <div class="cu-case-row"><span>Areas of need</span><strong data-cu-areas></strong></div>
+        <div class="cu-case-row"><span>Link expires</span><strong data-cu-expires></strong></div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-section-title">Suggested documents</h2>
+        <p class="text-muted cu-help">Upload whatever you have now. You can use the same link later to add more.</p>
+        <div data-cu-checklist></div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-section-title">Your files</h2>
+        <label class="cu-drop" data-cu-drop>
+          <input type="file" multiple data-cu-input accept=".pdf,.png,.jpg,.jpeg,.heic,.gif,.webp,.tif,.tiff,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx" />
+          <span class="cu-drop-title">Drag files here or tap to choose</span>
+          <span class="cu-drop-sub">PDF, photos, Word, Excel &middot; up to 25 MB each</span>
+        </label>
+        <ul class="cu-files" data-cu-files></ul>
+        <div class="field" style="margin-top:var(--space-6);">
+          <label for="cu-note">Note for the team (optional)</label>
+          <textarea id="cu-note" data-cu-note maxlength="2000" placeholder="For example: 2023 return is still coming from the CPA."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg cu-submit" data-cu-submit disabled>Upload Documents</button>
+        <p class="form-note" data-cu-status aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="cu-done" data-cu-done hidden>
+      <div class="eyebrow">Received</div>
+      <h2 class="section-title" style="margin-top:var(--space-3);font-size:var(--text-xl);">Documents uploaded</h2>
+      <p class="body-lg" data-cu-done-text></p>
+      <button type="button" class="btn btn-outline" data-cu-more>Upload More Files</button>
+    </div>
+  </div>
+</section>
+
+<section class="disclaimer">
+  <div class="container">
+    <p>Documents uploaded here are stored in a private case folder available only to the Advance Planning Division review team and are used solely to evaluate and design the case. Nothing on this page constitutes tax, legal, or investment advice.</p>
+  </div>
+</section>
+<link rel="stylesheet" href="case-upload.css" />
+<script type="module" src="case-upload.mjs"></script>
+"""
+case_upload_body = case_upload_body.replace("__BREADCRUMB__", breadcrumb("Upload Case Documents", "case-upload.html"))
+
+page(
+    "case-upload.html",
+    "Upload Case Documents | Advance Planning Division | Opulence Venture Group",
+    "Secure case document upload for agents working with the Opulence Venture Group Advance Planning Division.",
+    "assets/images/contact-lobby.webp",
+    case_upload_body,
+    jsonld='<meta name="robots" content="noindex,nofollow" />',
     active="contact.html",
 )
 
