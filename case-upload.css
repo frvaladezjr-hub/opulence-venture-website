@@ -1,7 +1,7 @@
 .cu-message{padding:var(--space-8);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);text-align:center}
 .cu-message h2{font-size:var(--text-lg);margin:0 0 var(--space-3)}
 .cu-message p{margin:0 auto;max-width:52ch;color:var(--color-text-muted)}
-.cu-case{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-4) var(--space-8);padding:var(--space-6) var(--space-7);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-2);margin-bottom:var(--space-10)}
+.cu-case{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-4) var(--space-8);padding:var(--space-6) var(--space-8);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-2);margin-bottom:var(--space-10)}
 .cu-case-row{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cu-case-row span{font-size:var(--text-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-muted)}
 .cu-case-row strong{font-weight:600;overflow-wrap:anywhere}
@@ -25,6 +25,6 @@
 .cu-files .cu-state[data-s='error']{color:#b42318}
 .cu-files button{border:0;background:none;color:var(--color-text-muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:4px}
 .cu-files button:hover{color:var(--color-text)}
-.cu-submit{margin-top:var(--space-7);border-radius:6px}
+.cu-submit{margin-top:var(--space-8);border-radius:6px}
 .cu-done{padding:var(--space-10);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);text-align:center}
 .cu-done .btn{border-radius:6px;margin-top:var(--space-6)}
