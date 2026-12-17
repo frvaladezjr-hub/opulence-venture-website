@@ -766,7 +766,11 @@
   var form = document.querySelector('[data-discovery-form]');
   if (!form) return;
 
-  var ENDPOINT = '/api/discovery';
+  // Production uses the site's Vercel function; private previews use the preview proxy.
+  var discoveryForwarded = '__PORT_8010__';
+  var ENDPOINT = discoveryForwarded.indexOf('__') === 0
+    ? '/api/discovery'
+    : new URL(discoveryForwarded + '/api/discovery', document.baseURI).href;
   var FALLBACK_EMAIL = 'info@opulenceinvestments.net';
   var success = document.querySelector('[data-discovery-success]');
   var note = document.querySelector('[data-discovery-note]');
