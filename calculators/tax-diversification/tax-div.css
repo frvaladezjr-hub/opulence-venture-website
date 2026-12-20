@@ -36,3 +36,10 @@
 .schedule .short td{color:var(--red)}
 @media(max-width:900px){.td-buckets,.td-strategies{grid-template-columns:1fr}.td-bucket h3,.td-strategy-desc{min-height:0}}
 @media(max-width:600px){.td-inline-inputs,.td-ref-grid{grid-template-columns:1fr}.td-net,.td-big{font-size:26px}.td-chart{height:220px}}
+.td-main-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.td-amount input{font-size:18px;font-weight:600}
+.td-more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.td-more summary{cursor:pointer;font-family:Montserrat,Arial,sans-serif;font-size:13px;font-weight:600;color:var(--navy)}
+.td-more .input-grid{margin-top:14px}
+#calculator{margin-bottom:28px}
+@media(max-width:760px){.td-main-inputs{grid-template-columns:1fr}}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Compare how the same retirement distribution is taxed from tax-deferred, taxable and tax-free accounts, and how a blended withdrawal plan can change lifetime taxes.">
+  <meta name="description" content="See what you keep when the same distribution comes from a taxable, tax-deferred or tax-exempt account.">
   <title>Tax Diversification Calculator | Opulence Venture Group</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
   <script src="embed.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#inputs">Skip to calculator</a>
+  <a class="skip" href="#calculator">Skip to calculator</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="Opulence Venture Group, top of calculator">
@@ -23,148 +23,72 @@
         <img class="brand-word-img brand-word-light" src="../../assets/images/logo-wordmark-onwhite.png" alt="Opulence Venture Group">
         <img class="brand-word-img brand-word-dark" src="../../assets/images/logo-wordmark-ondark.png" alt="Opulence Venture Group">
       </a>
-      <nav aria-label="Calculator sections"><a href="#inputs">Your inputs</a><a href="#side-by-side">Side by side</a><a href="#plan">Retirement plan</a></nav>
+      <nav aria-label="Calculator sections"><a href="#calculator">Your withdrawal</a><a href="#results">What you keep</a></nav>
       <button class="theme-button" id="theme" type="button" aria-label="Switch to dark appearance" title="Change appearance">◐</button>
     </div>
   </header>
   <main id="top">
     <div class="intro">
-      <div class="eyebrow">RETIREMENT INCOME PLANNING <span>/</span> 2027 TAX YEAR</div>
+      <div class="eyebrow">TAX DIVERSIFICATION <span>/</span> 2027 TAX YEAR</div>
       <h1>Tax Diversification Calculator</h1>
-      <p>See how the same dollar of retirement income is taxed depending on where it comes from: a tax-deferred account, a taxable brokerage account, or a tax-free source. Then compare how drawing from all three over a full retirement can change lifetime taxes and how long the money lasts.</p>
+      <p>Enter one withdrawal amount and see what you would keep if you took that same distribution from a taxable, a tax-deferred or a tax-exempt account.</p>
     </div>
 
-    <form id="calculator" novalidate>
-      <section id="inputs" class="input-panel">
-        <div class="section-heading"><h2>Household</h2><button type="button" class="text-button" id="reset">Reset to example</button></div>
+    <form id="calculator" class="input-panel" novalidate>
+      <div class="section-heading"><h2>Your withdrawal</h2><button type="button" class="text-button" id="reset">Reset</button></div>
+      <div class="input-grid td-main-inputs">
+        <div class="field td-amount"><label for="amount">Amount withdrawn<span class="hint">The same gross amount from each account</span></label><input id="amount" type="text" inputmode="decimal" value="50,000" data-money></div>
+        <div class="field"><label for="status">Filing status</label><select id="status"><option value="mfj">Married Filing Jointly</option><option value="single">Single</option></select></div>
+        <div class="field"><label for="pension">Other taxable income<span class="hint">Wages, pension, interest per year</span></label><input id="pension" type="text" inputmode="decimal" value="120,000" data-money></div>
+      </div>
+      <details class="td-more">
+        <summary>More options</summary>
         <div class="input-grid">
-          <div class="field"><label for="status">Filing status</label><select id="status"><option value="mfj">Married Filing Jointly</option><option value="single">Single</option></select></div>
-          <div class="field"><label for="age">Age at retirement<span class="hint">Plan starts in 2027 at this age</span></label><input id="age" type="number" value="65" min="50" max="90" step="1"></div>
-          <div class="field" id="spouse-field"><label for="spouse">Spouse age<span class="hint">In the same year</span></label><input id="spouse" type="number" value="63" min="40" max="100" step="1"></div>
-          <div class="field"><label for="state">State income tax %<span class="hint">Flat estimate; Social Security excluded</span></label><input id="state" type="number" value="5" min="0" max="15" step="0.1"></div>
-          <div class="field"><label for="ss">Social Security per year<span class="hint">Household total, today’s dollars</span></label><input id="ss" type="text" inputmode="decimal" value="48,000" data-money></div>
-          <div class="field"><label for="ssAge">Social Security starts at age<span class="hint">Used in the retirement plan</span></label><input id="ssAge" type="number" value="67" min="62" max="70" step="1"></div>
-          <div class="field"><label for="pension">Pension &amp; other taxable income<span class="hint">Per year, today’s dollars</span></label><input id="pension" type="text" inputmode="decimal" value="0" data-money></div>
+          <div class="field"><label for="ss">Social Security per year<span class="hint">Household total; enter 0 if none</span></label><input id="ss" type="text" inputmode="decimal" value="0" data-money></div>
+          <div class="field"><label for="state">State income tax %<span class="hint">Flat estimate</span></label><input id="state" type="number" value="0" min="0" max="15" step="0.1"></div>
+          <div class="field"><label for="basis">Taxable account cost basis %<span class="hint">Share that is original investment, not gain</span></label><input id="basis" type="number" value="50" min="0" max="100" step="1"></div>
+          <div class="field"><label for="senior">Age 65 or older<span class="hint">Adds age-based deductions</span></label><select id="senior"><option value="no">No</option><option value="yes">Yes</option></select></div>
         </div>
-      </section>
+      </details>
+      <div id="errors" role="alert" hidden></div>
     </form>
 
-    <section id="side-by-side" class="td-section" aria-labelledby="sbs-heading">
-      <div class="section-heading"><h2 id="sbs-heading">One distribution, three tax treatments</h2></div>
-      <p class="result-caption">The same gross withdrawal taken in a typical retirement year, with your Social Security and other income already counted</p>
-      <div class="td-inline-inputs">
-        <div class="field"><label for="amount">Distribution amount<span class="hint">Gross amount withdrawn</span></label><input id="amount" form="calculator" type="text" inputmode="decimal" value="50,000" data-money></div>
-        <div class="field"><label for="basis">Cost basis in taxable account %<span class="hint">Share of the account that is original investment</span></label><input id="basis" form="calculator" type="number" value="50" min="0" max="100" step="1"></div>
-      </div>
+    <section id="results" class="td-section" aria-labelledby="results-heading">
+      <div class="section-heading"><h2 id="results-heading">What you keep</h2></div>
       <div class="td-buckets" aria-live="polite">
+        <article class="td-bucket taxable">
+          <span class="td-tag">Taxable</span>
+          <h3>Brokerage account, stocks, mutual funds</h3>
+          <p class="td-net" id="t-net"></p><span class="td-net-label">Net after tax</span>
+          <div class="td-bar" aria-hidden="true"><i class="td-bar-net" id="t-bar"></i></div>
+          <dl><div><dt>Taxes</dt><dd id="t-tax"></dd></div><div><dt>Tax rate on this withdrawal</dt><dd id="t-rate"></dd></div></dl>
+          <p class="td-why" id="t-why"></p>
+        </article>
         <article class="td-bucket deferred">
           <span class="td-tag">Tax-deferred</span>
           <h3>Traditional IRA, 401(k), deferred annuity</h3>
-          <p class="td-net" id="d-net"></p><span class="td-net-label">You keep</span>
+          <p class="td-net" id="d-net"></p><span class="td-net-label">Net after tax</span>
           <div class="td-bar" aria-hidden="true"><i class="td-bar-net" id="d-bar"></i></div>
-          <dl><div><dt>Federal tax</dt><dd id="d-fed"></dd></div><div><dt>State tax</dt><dd id="d-state"></dd></div><div><dt>Tax rate on this withdrawal</dt><dd id="d-rate"></dd></div></dl>
+          <dl><div><dt>Taxes</dt><dd id="d-tax"></dd></div><div><dt>Tax rate on this withdrawal</dt><dd id="d-rate"></dd></div></dl>
           <p class="td-why" id="d-why"></p>
         </article>
-        <article class="td-bucket taxable">
-          <span class="td-tag">Taxable</span>
-          <h3>Brokerage account, mutual funds, stocks</h3>
-          <p class="td-net" id="t-net"></p><span class="td-net-label">You keep</span>
-          <div class="td-bar" aria-hidden="true"><i class="td-bar-net" id="t-bar"></i></div>
-          <dl><div><dt>Federal tax</dt><dd id="t-fed"></dd></div><div><dt>State tax</dt><dd id="t-state"></dd></div><div><dt>Tax rate on this withdrawal</dt><dd id="t-rate"></dd></div></dl>
-          <p class="td-why" id="t-why"></p>
-        </article>
         <article class="td-bucket free">
-          <span class="td-tag">Tax-free</span>
+          <span class="td-tag">Tax-exempt</span>
           <h3>Roth IRA, cash value life insurance</h3>
-          <p class="td-net" id="f-net"></p><span class="td-net-label">You keep</span>
+          <p class="td-net" id="f-net"></p><span class="td-net-label">Net after tax</span>
           <div class="td-bar" aria-hidden="true"><i class="td-bar-net" id="f-bar"></i></div>
-          <dl><div><dt>Federal tax</dt><dd id="f-fed"></dd></div><div><dt>State tax</dt><dd id="f-state"></dd></div><div><dt>Tax rate on this withdrawal</dt><dd id="f-rate"></dd></div></dl>
+          <dl><div><dt>Taxes</dt><dd id="f-tax"></dd></div><div><dt>Tax rate on this withdrawal</dt><dd id="f-rate"></dd></div></dl>
           <p class="td-why" id="f-why"></p>
         </article>
       </div>
       <div class="note"><p id="sbs-note"></p></div>
     </section>
 
-    <section id="plan" class="td-section" aria-labelledby="plan-heading">
-      <div class="section-heading"><h2 id="plan-heading">Retirement income plan</h2></div>
-      <p class="result-caption">Three ways to deliver the same after-tax income each year <span>·</span> Updated as you edit</p>
-      <div class="input-panel td-plan-inputs">
-        <div class="input-grid">
-          <div class="field"><label for="deferred">Tax-deferred balance<span class="hint">Traditional IRA, 401(k), annuity</span></label><input id="deferred" form="calculator" type="text" inputmode="decimal" value="900,000" data-money></div>
-          <div class="field"><label for="taxable">Taxable balance<span class="hint">Brokerage; uses the cost basis above</span></label><input id="taxable" form="calculator" type="text" inputmode="decimal" value="200,000" data-money></div>
-          <div class="field"><label for="free">Tax-free balance<span class="hint">Roth IRA, life insurance cash value</span></label><input id="free" form="calculator" type="text" inputmode="decimal" value="150,000" data-money></div>
-          <div class="field"><label for="need">After-tax income needed<span class="hint">Per year, today’s dollars, including Social Security</span></label><input id="need" form="calculator" type="text" inputmode="decimal" value="90,000" data-money></div>
-          <div class="field"><label for="growth">Assumed growth %<span class="hint">Hypothetical, all accounts</span></label><input id="growth" form="calculator" type="number" value="5" min="0" max="12" step="0.1"></div>
-          <div class="field"><label for="inflation">Inflation %<span class="hint">Grows income need, benefits and brackets</span></label><input id="inflation" form="calculator" type="number" value="2.5" min="0" max="8" step="0.1"></div>
-          <div class="field"><label for="endAge">Plan through age</label><select id="endAge" form="calculator"><option>85</option><option>90</option><option selected>95</option><option>100</option></select></div>
-          <div class="field"><label for="bracket">Blend: fill tax-deferred up to<span class="hint">Used by the Tax-diversified plan</span></label><select id="bracket" form="calculator"><option value="10">Top of 10% bracket</option><option value="12">Top of 12% bracket</option><option value="22" selected>Top of 22% bracket</option><option value="24">Top of 24% bracket</option></select></div>
-        </div>
-        <div id="errors" role="alert" hidden></div>
-      </div>
-
-      <div class="td-strategies" aria-live="polite">
-        <article class="td-strategy" data-plan="all-deferred">
-          <h3>All tax-deferred</h3>
-          <p class="td-strategy-desc">The same total savings, held entirely in tax-deferred accounts</p>
-          <p class="td-big" id="tax-all-deferred"></p><span class="td-big-label">Lifetime taxes</span>
-          <dl><div><dt>Effective tax rate</dt><dd id="eff-all-deferred"></dd></div><div><dt>Income lasts</dt><dd id="last-all-deferred"></dd></div><div><dt>Balance at end of plan</dt><dd id="end-all-deferred"></dd></div></dl>
-        </article>
-        <article class="td-strategy" data-plan="conventional">
-          <h3>Conventional order</h3>
-          <p class="td-strategy-desc">Your mix: spend taxable first, then tax-deferred, then tax-free</p>
-          <p class="td-big" id="tax-conventional"></p><span class="td-big-label">Lifetime taxes</span>
-          <dl><div><dt>Effective tax rate</dt><dd id="eff-conventional"></dd></div><div><dt>Income lasts</dt><dd id="last-conventional"></dd></div><div><dt>Balance at end of plan</dt><dd id="end-conventional"></dd></div></dl>
-        </article>
-        <article class="td-strategy" data-plan="diversified">
-          <h3>Tax-diversified blend</h3>
-          <p class="td-strategy-desc" id="blend-desc">Your mix: fill a low bracket from tax-deferred, then use taxable and tax-free</p>
-          <p class="td-big" id="tax-diversified"></p><span class="td-big-label">Lifetime taxes</span>
-          <dl><div><dt>Effective tax rate</dt><dd id="eff-diversified"></dd></div><div><dt>Income lasts</dt><dd id="last-diversified"></dd></div><div><dt>Balance at end of plan</dt><dd id="end-diversified"></dd></div></dl>
-        </article>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-heading"><h3>Total savings over time</h3><div class="legend"><span><i class="td-dot all"></i>All tax-deferred</span><span><i class="td-dot conv"></i>Conventional order</span><span><i class="td-dot div"></i>Tax-diversified blend</span></div></div>
-        <div class="td-chart" id="balance-chart" role="img" aria-label="Total savings by age for each plan; exact values are in the year-by-year table"></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-heading"><h3>Taxes paid each year</h3><div class="legend"><span><i class="td-dot all"></i>All tax-deferred</span><span><i class="td-dot conv"></i>Conventional order</span><span><i class="td-dot div"></i>Tax-diversified blend</span></div></div>
-        <div class="td-chart" id="tax-chart" role="img" aria-label="Annual federal and state taxes by age for each plan"></div>
-      </div>
-
-      <div class="note observations"><h3>Plan observations</h3><div id="observations"></div></div>
-
-      <div class="section-heading table-heading">
-        <h3>Year-by-year withdrawals</h3>
-        <div class="small-strategy" role="group" aria-label="Plan shown in table"><button type="button" data-view="all-deferred" aria-pressed="false">All tax-deferred</button><button type="button" data-view="conventional" aria-pressed="false">Conventional</button><button type="button" data-view="diversified" aria-pressed="true">Blend</button></div>
-      </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable year-by-year withdrawal schedule"><table class="schedule"><caption class="sr-only">Year-by-year withdrawals and taxes</caption><thead><tr><th>Year</th><th>Age</th><th>Social Security</th><th>Taxable SS</th><th>From tax-deferred</th><th>RMD</th><th>From taxable</th><th>From tax-free</th><th>Federal tax</th><th>State tax</th><th>Bracket</th><th>After-tax income</th><th>Tax-deferred</th><th>Taxable</th><th>Tax-free</th></tr></thead><tbody id="schedule-body"></tbody><tfoot id="schedule-foot"></tfoot></table></div>
-    </section>
-
-    <section id="tax-reference" class="reference-section" aria-labelledby="reference-heading">
-      <div class="section-heading"><h2 id="reference-heading">2027 tax reference</h2><span id="reference-status" class="muted"></span></div>
-      <div class="reference-grid td-ref-grid">
-        <article class="reference-card">
-          <div class="card-heading"><h3>Ordinary income brackets</h3><p>Tax-deferred withdrawals, pensions, taxable Social Security</p></div>
-          <table class="reference-table"><thead><tr><th scope="col">Rate</th><th scope="col">Taxable income</th></tr></thead><tbody id="brackets-body"></tbody></table>
-        </article>
-        <article class="reference-card">
-          <div class="card-heading"><h3>Long-term capital gains</h3><p>Gains on taxable-account sales held over a year</p></div>
-          <table class="reference-table"><thead><tr><th scope="col">Rate</th><th scope="col">Taxable income</th></tr></thead><tbody id="cg-body"></tbody></table>
-          <div class="card-heading td-sub-heading"><h3>Social Security taxation</h3><p>Provisional income = other income + half of benefits</p></div>
-          <table class="reference-table"><thead><tr><th scope="col">Up to</th><th scope="col">Provisional income</th></tr></thead><tbody id="ss-body"></tbody></table>
-        </article>
-      </div>
-      <div class="note"><p><strong>Why the source matters.</strong> Tax-deferred withdrawals are taxed as ordinary income and can make up to 85% of Social Security taxable. Taxable-account sales are taxed only on the gain, usually at lower capital gains rates. Qualified Roth distributions and properly structured life insurance policy loans are generally not taxable income, so they do not raise your bracket or the tax on Social Security. Deductions used: <span id="deduction"></span>.</p></div>
-      <p class="source-note">Reference figures: <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" target="_blank" rel="noopener">IRS Rev. Proc. 2026-35 (2027 brackets, capital gains and standard deduction)</a>, <a href="https://www.irs.gov/newsroom/check-your-eligibility-for-the-new-enhanced-deduction-for-seniors" target="_blank" rel="noopener">IRS guidance on the senior deduction</a>, <a href="https://www.ssa.gov/benefits/retirement/planner/taxes.html" target="_blank" rel="noopener">SSA income taxes on benefits</a> and <a href="https://www.irs.gov/publications/p590b" target="_blank" rel="noopener">IRS Publication 590-B (RMDs)</a>.</p>
-    </section>
-
     <section class="assumptions">
       <h2>Assumptions &amp; limitations</h2>
-      <p>This is a hypothetical educational illustration, not tax, legal, investment, or product advice. Results are estimates, not guarantees, and do not represent any specific product. Assumed growth rates are hypothetical; actual returns will vary and may be negative.</p>
-      <p>Federal tax uses 2027 brackets, the standard deduction, the age-65 addition and the temporary $6,000 senior deduction (tax years 2025 through 2028, phased out above $75,000 single or $150,000 joint MAGI). The plan indexes brackets and deductions with your inflation rate and keeps the senior deduction after 2028 for simplicity. Social Security taxation uses the IRS provisional income thresholds, which are not indexed. Capital gains are treated as long-term and include the 3.8% net investment income tax where it applies. State tax is a flat percentage of pension, tax-deferred withdrawals and realized gains. Itemized deductions, credits, AMT, IRMAA Medicare surcharges and early-withdrawal penalties before age 59½ are not modeled.</p>
-      <p>Tax-free assumes qualified Roth distributions (age 59½ and the five-year rule met) and life insurance accessed through withdrawals up to basis and policy loans from a policy that is not a modified endowment contract and stays in force. Policy loans accrue interest, reduce the cash value and death benefit, and can create a taxable event if the policy lapses; policy charges are not modeled. Required Minimum Distributions start at 73 or 75 by birth year using the Uniform Lifetime Table. Withdrawals happen at the start of each year; leftover RMD dollars are reinvested in the taxable account. Taxable-account growth is assumed to be unrealized, with no annual tax drag. Consult qualified tax and financial professionals before acting.</p>
-      <p class="source-note">Independently built for Opulence Venture Group. All calculations run in your browser; nothing you enter is stored or transmitted.</p>
+      <p>This is a hypothetical educational illustration, not tax, legal, investment, or product advice. Taxes shown are the extra federal and state tax caused by this one withdrawal, added on top of your other income, using 2027 brackets, the standard deduction and, if selected, the age-65 additions and the temporary $6,000 senior deduction. Taxable-account gains are treated as long-term, including the 3.8% net investment income tax where it applies. Tax-deferred withdrawals can make more Social Security taxable. State tax is a flat estimate on taxable amounts. Early-withdrawal penalties before age 59½, itemized deductions and credits are not modeled.</p>
+      <p>Tax-exempt assumes qualified Roth distributions (age 59½ and the five-year rule met) and life insurance accessed through withdrawals up to basis and policy loans from a policy that is not a modified endowment contract and stays in force. Policy loans accrue interest, reduce cash value and death benefit, and can be taxable if the policy lapses. Consult qualified tax and financial professionals before acting.</p>
+      <p class="source-note">Reference figures: <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" target="_blank" rel="noopener">IRS Rev. Proc. 2026-35 (2027 brackets, capital gains and standard deduction)</a>, <a href="https://www.irs.gov/newsroom/check-your-eligibility-for-the-new-enhanced-deduction-for-seniors" target="_blank" rel="noopener">IRS guidance on the senior deduction</a> and <a href="https://www.ssa.gov/benefits/retirement/planner/taxes.html" target="_blank" rel="noopener">SSA income taxes on benefits</a>. Independently built for Opulence Venture Group. All calculations run in your browser; nothing you enter is stored or transmitted.</p>
     </section>
     <footer><span>OPULENCE VENTURE GROUP</span><span>Educational planning tools · 2027 reference data</span></footer>
   </main>
