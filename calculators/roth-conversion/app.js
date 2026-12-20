@@ -89,7 +89,7 @@
       `The plan moves <strong>${dollars(plan.totals.net)}</strong> into the Roth after <strong>${dollars(plan.totals.tax)}</strong> of withholding. Hypothetical Roth credits total <strong>${dollars(plan.totals.rothCredit)}</strong>. Withholding is not a determination of actual taxes owed.`
     ];
     if(mode==='bracket')paragraphs.push(`The target is the top of the <strong>${p.bracket}% bracket</strong>. Conversion room is the taxable-income ceiling plus the applicable standard deduction, less other income and RMDs.`);
-    if(rows.some(r=>r.irmaaLimited))paragraphs.push(`The selected IRMAA ceiling limits at least one conversion. Bracket mode targets MAGI one dollar below <strong>${dollars(M.IRMAA[p.status][Number(p.irmaa)])}</strong>, using 2026 thresholds throughout.`);
+    if(rows.some(r=>r.irmaaLimited))paragraphs.push(`The selected IRMAA ceiling limits at least one conversion. Bracket mode targets MAGI one dollar below <strong>${dollars(M.IRMAA[p.status][Number(p.irmaa)])}</strong>, using 2027 thresholds throughout.`);
     const flagged=rows.filter(r=>r.flagged).map(r=>r.year);
     if(flagged.length)paragraphs.push(`<span class="negative">Your selected IRMAA ceiling is crossed in Year${flagged.length>1?'s':''} ${flagged.join(', ')}. Highlighted rows may affect Medicare premiums two years later; surcharge dollars are not deducted from these results.</span>`);
     if(rows.some(r=>r.withdrawalLimited))paragraphs.push('The free withdrawal allowance limits at least one conversion because withholding plus RMDs would exceed the modeled allowance. The model reduces conversions automatically.');
@@ -204,7 +204,7 @@
   $('export').addEventListener('click',()=>{
     if(!lastPlan)return;
     const p=lastParams;
-    const metadata=[['Opulence Venture Group - Roth conversion illustration'],['Educational estimate; not tax advice'],['Reference year',2026],['Strategy',modes[p.mode]],...numeric.map(k=>[k,p[k]]),...strings.map(k=>[k,p[k]]),...checks.map(k=>[k,p[k]]),['Annual credits',p.annual.join('; ')],[]];
+    const metadata=[['Opulence Venture Group - Roth conversion illustration'],['Educational estimate; not tax advice'],['Reference year',2027],['Strategy',modes[p.mode]],...numeric.map(k=>[k,p[k]]),...strings.map(k=>[k,p[k]]),...checks.map(k=>[k,p[k]]),['Annual credits',p.annual.join('; ')],[]];
     const rows=[['Year','Age','Beginning IRA','Index credit to IRA','RMD','Gross conversion','Tax withheld','Net to Roth','Ending IRA','Index credit to Roth','Roth balance'],...lastPlan.rows.map(r=>[r.year,r.age,...['beginning','iraCredit','rmd','gross','tax','net','ending','rothCredit','roth'].map(k=>r[k].toFixed(2))])];
     const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
     const csv=[...metadata,...rows].map(r=>r.map(quote).join(',')).join('\r\n');
