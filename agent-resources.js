@@ -146,6 +146,12 @@
       frame.title='Multi-Year Roth Conversion Calculator';frame.src='calculators/roth-conversion/index.html?embed=1';
       frame.style.height='1400px';roth.append(frame);
     }
+    var framed=mount.querySelector('[data-agent-frame-mount]');
+    if(framed&&!framed.querySelector('iframe')){
+      var calcFrame=element('iframe',null,'agent-calc-frame');
+      calcFrame.title=framed.dataset.title;calcFrame.src=framed.dataset.src;
+      calcFrame.style.height='1600px';framed.append(calcFrame);
+    }
     card.scrollIntoView({block:'start',behavior:'smooth'});
   }
   document.querySelectorAll('[data-calc-card]').forEach(function(card){
@@ -154,10 +160,11 @@
     card.querySelector('[data-calc-close]').addEventListener('click',function(){closeCalc(card);card.scrollIntoView({block:'nearest'});card.querySelector('[data-calc-open]').focus({preventScroll:true});});
   });
   window.addEventListener('message',function(event){
-    var frame=document.querySelector('.agent-calc-frame');
-    if(!frame||event.source!==frame.contentWindow||!event.data)return;
-    if(event.data.type==='opulence-roth-ready')frame.contentWindow.postMessage({type:'opulence-roth-theme',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',background:getComputedStyle(frame.closest('.agent-resource-card')).backgroundColor},'*');
-    if(event.data.type!=='opulence-roth-height')return;
+    var frame=Array.prototype.find.call(document.querySelectorAll('.agent-calc-frame'),function(f){return event.source===f.contentWindow;});
+    if(!frame||!event.data||typeof event.data.type!=='string')return;
+    var kind=/^opulence-(roth|taxdiv)-(ready|height)$/.exec(event.data.type);if(!kind)return;
+    if(kind[2]==='ready')frame.contentWindow.postMessage({type:'opulence-'+kind[1]+'-theme',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',background:getComputedStyle(frame.closest('.agent-resource-card')).backgroundColor},'*');
+    if(kind[2]!=='height')return;
     var h=Number(event.data.height);if(Number.isFinite(h)&&h>=100&&h<=60000)frame.style.height=Math.ceil(h)+'px';
   });
   // The Objection Trainer's library is encrypted in the vault like videos and PDFs.
