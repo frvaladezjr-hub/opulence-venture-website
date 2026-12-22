@@ -247,3 +247,12 @@ fieldset legend{padding:0;margin-bottom:8px}
 
 .inline-q>legend{display:block;width:100%;max-width:100%;white-space:normal}
 .btn-schedule{display:inline-block;padding:12px 22px;font-size:14px;text-decoration:none}
+
+/* Document upload panel on the received screen */
+.up-panel{margin:20px auto 8px;max-width:560px;text-align:left;border:1px solid #c9d6e2;border-radius:8px;background:#f7fafc;padding:18px 20px}
+.up-panel h4{margin:0 0 4px;font-size:16px;color:#00446a}
+.up-panel p{margin:0 0 6px}
+.up-panel .up-group{margin:12px 0 4px;font-weight:600;color:#00446a;font-size:14px}
+.up-panel ul{margin:0 0 4px;padding-left:20px;font-size:14px;line-height:1.6}
+.up-panel .up-btn{display:inline-block;margin:14px 0 6px;text-decoration:none;border-radius:6px}
+.up-panel .up-note{font-size:12px;color:#7c8fa0}

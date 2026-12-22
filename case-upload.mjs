@@ -38,7 +38,7 @@ let payload = null;
 try { payload = token ? decode(token) : null; } catch { payload = null; }
 
 if (!payload || !payload.f || !payload.u) {
-  message('This upload link is incomplete', 'Please use the Upload Case Documents button in your Discovery Form confirmation email. If it still does not work, contact the Advance Planning Division.');
+  message('This upload link is incomplete', 'Please use the upload button in your confirmation email. If it still does not work, contact Opulence Venture Group.');
 } else if (Date.now() > payload.e) {
   message('This upload link has expired', 'Upload links stay active for a limited time to protect client documents. Contact the Advance Planning Division and we will send a new one.');
 } else {
@@ -46,16 +46,31 @@ if (!payload || !payload.f || !payload.u) {
 }
 
 function start(p) {
+  if (p.k === 'fna') {
+    // Financial Needs Analysis link: client-facing wording.
+    const h1 = document.querySelector('.page-header-content h1');
+    if (h1) h1.textContent = 'Upload Your Documents';
+    const eyebrow = document.querySelector('.page-header-content .eyebrow');
+    if (eyebrow) eyebrow.textContent = 'Financial Needs Analysis';
+    const lead = document.querySelector('.page-header-content p');
+    if (lead) lead.textContent = 'Send your documents straight to the Opulence Venture Group team\'s secure client folder.';
+    const crumb = document.querySelector('.breadcrumb span:last-child');
+    if (crumb) crumb.textContent = 'Upload Your Documents';
+    document.title = 'Upload Your Documents | Opulence Venture Group';
+    const rowLabel = (sel) => { const el = document.querySelector(sel); return el && el.closest('.cu-case-row').querySelector('span'); };
+    const agentLabel = rowLabel('[data-cu-agent]'); if (agentLabel) agentLabel.textContent = p.a && p.a !== p.c ? 'Agent' : 'Submitted by';
+    const areasLabel = rowLabel('[data-cu-areas]'); if (areasLabel) areasLabel.textContent = 'Form';
+  }
   const endpoint = forwarded.startsWith('__') ? p.u : new URL(forwarded + '/api/case-script', document.baseURI).href;
   $('[data-cu-client]').textContent = p.c || '—';
   $('[data-cu-agent]').textContent = p.a || '—';
-  $('[data-cu-areas]').textContent = (p.n || []).map((a) => a.replace(/\s*\(.*\)\s*$/, '')).join(', ') || '—';
+  $('[data-cu-areas]').textContent = p.k === 'fna' ? 'Financial Needs Analysis' : (p.n || []).map((a) => a.replace(/\s*\(.*\)\s*$/, '')).join(', ') || '—';
   $('[data-cu-expires]').textContent = new Date(p.e).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   const list = $('[data-cu-checklist]');
   for (const g of checklistFor(p.n)) {
     const wrap = document.createElement('div'); wrap.className = 'cu-group';
-    const h = document.createElement('h3'); h.textContent = g.area.replace(/\s*\(.*\)\s*$/, '');
+    const h = document.createElement('h3'); h.textContent = g.area === 'Financial Needs Analysis' ? 'Helpful documents' : g.area.replace(/\s*\(.*\)\s*$/, '');
     const ul = document.createElement('ul');
     for (const item of g.items) { const li = document.createElement('li'); li.textContent = item; ul.append(li); }
     wrap.append(h, ul); list.append(wrap);
@@ -146,7 +161,7 @@ function start(p) {
     const failed = files.filter((f) => f.state === 'error').length;
     if (uploaded.length && !failed) {
       $('[data-cu-app]').hidden = true;
-      $('[data-cu-done-text]').textContent = `${uploaded.length} file${uploaded.length === 1 ? '' : 's'} saved to the ${p.c} case folder. The Advanced Planning team has been notified.`;
+      $('[data-cu-done-text]').textContent = `${uploaded.length} file${uploaded.length === 1 ? '' : 's'} saved to the ${p.c} ${p.k === 'fna' ? 'client' : 'case'} folder. ${p.k === 'fna' ? 'The Opulence Venture Group team' : 'The Advanced Planning team'} has been notified.`;
       $('[data-cu-done]').hidden = false;
       status.textContent = '';
     } else {
