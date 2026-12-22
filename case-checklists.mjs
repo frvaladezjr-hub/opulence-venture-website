@@ -57,8 +57,6 @@ export const CASE_CHECKLISTS = {
   ],
   // Financial Needs Analysis (client intake): not a Discovery Form checkbox.
   'Financial Needs Analysis': [
-    'Most recent personal tax return (last 1–2 years)',
-    'Recent pay stubs or other proof of income',
     'Bank, brokerage and investment account statements',
     '401(k), IRA, Roth IRA and pension statements',
     'Current life, disability and long-term care insurance policies',
@@ -67,7 +65,6 @@ export const CASE_CHECKLISTS = {
     'Will or trust documents, if any',
   ],
   'Business Owner Documents': [
-    'Last 2 years of business tax returns',
     'Operating agreement, partnership agreement or bylaws',
     'Any existing buy-sell agreement',
   ],
