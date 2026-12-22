@@ -55,6 +55,22 @@ export const CASE_CHECKLISTS = {
     'Existing estate documents',
     'Current business credit lines, if credit help is needed',
   ],
+  // Financial Needs Analysis (client intake): not a Discovery Form checkbox.
+  'Financial Needs Analysis': [
+    'Most recent personal tax return (last 1–2 years)',
+    'Recent pay stubs or other proof of income',
+    'Bank, brokerage and investment account statements',
+    '401(k), IRA, Roth IRA and pension statements',
+    'Current life, disability and long-term care insurance policies',
+    'Social Security statement from ssa.gov',
+    'Mortgage and loan statements',
+    'Will or trust documents, if any',
+  ],
+  'Business Owner Documents': [
+    'Last 2 years of business tax returns',
+    'Operating agreement, partnership agreement or bylaws',
+    'Any existing buy-sell agreement',
+  ],
   'Preventative Care Benefits Program (FICA Tax Reduction)': [
     'Employee census: headcount, wages and ages',
     'Recent payroll report and the name of the payroll provider',

@@ -31,3 +31,12 @@ emails go out without the upload section.
 Deploy > New deployment > Web app, Execute as **Me**, Who has access **Anyone**.
 After changing the script code, use Deploy > Manage deployments > edit > New version so the
 URL stays the same.
+
+## Financial Needs Analysis
+
+`api/fna.mjs` uses the same Apps Script and environment variables. Each submitted FNA
+creates a folder named "<Client> – Financial Needs Analysis – <Agent>" in the same month
+folder, saves the FNA PDF and a Case Summary doc there, and adds a tracker row. The
+received screen and a client email (agent copied) show the FNA checklist plus an
+**Upload Documents** button (`case-upload.html`, link kind `fna`). Business owners also get
+the Business Owner Documents list. No Apps Script change or redeploy is needed.

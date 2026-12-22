@@ -801,6 +801,13 @@
     };
   })();
 
+  /* ---------- Document upload (received screen) ---------- */
+  function uploadPanel(up, emailed) {
+    if (!up || !up.url || !/^https?:\/\//.test(up.url)) return '';
+    const groups = (up.checklist || []).map(g => `<p class="up-group">${esc(g.area === 'Financial Needs Analysis' ? 'Helpful documents' : g.area)}</p><ul>${(g.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+    return `<div class="up-panel"><h4>Next step: upload your documents</h4><p>Sending these helps us prepare your plan. Upload whatever you have now; you can add more later with the same link.</p>${groups}<a class="btn btn-primary up-btn" href="${esc(up.url)}" target="_blank" rel="noopener">Upload Documents</a><p class="up-note">Secure link for this file only &middot; Expires ${esc(up.expires || '')}${emailed ? ' &middot; We also emailed this link to ' + esc(F('client.email')) : ''}</p></div>`;
+  }
+
   /* ---------- Submit ---------- */
   const SUBMIT_URL = window.FNA_SUBMIT_URL || '/api/fna';
   async function submitFNA() {
@@ -818,14 +825,16 @@
       fileBase: fileBase(),
       pdf,
       data: { app: 'Opulence FNA', version: 1, savedAt: new Date().toISOString(), data: S },
+      businessOwner: F('client.employment') === 'Self-Employed / Business Owner' || F('spouse.employment') === 'Self-Employed / Business Owner',
       activityId: Activity.id(),
       company: ($('#fna_hp') || {}).value || ''
     };
     try {
       const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      const out = await res.json().catch(() => ({}));
       forgetStored(); Activity.submitted(); dirty = false; $('#saveStatus').textContent = 'Submitted';
-      $('#reviewBody').innerHTML = `<div class="rv-success"><div class="rv-check" aria-hidden="true">✓</div><h3>Financial Needs Analysis received</h3><p>Thank you. Opulence Venture Group has received ${esc([F('client.firstName'), F('client.lastName')].filter(Boolean).join(' ') || 'this client')}’s analysis and will follow up about next steps.</p><p class="hint">You can still download a PDF or data file for your records.</p></div>`;
+      $('#reviewBody').innerHTML = `<div class="rv-success"><div class="rv-check" aria-hidden="true">✓</div><h3>Financial Needs Analysis received</h3><p>Thank you. Opulence Venture Group has received ${esc([F('client.firstName'), F('client.lastName')].filter(Boolean).join(' ') || 'this client')}’s analysis and will follow up about next steps.</p>${uploadPanel(out && out.upload, out && out.confirmationEmail)}<p class="hint">You can still download a PDF or data file for your records.</p></div>`;
       btn.hidden = true;
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Try again';
