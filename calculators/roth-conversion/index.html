@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="model.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2027">
+  <script src="model.js?v=2027" defer></script>
+  <script src="app.js?v=2027" defer></script>
   <script src="embed.js" defer></script>
 </head>
 <body>
@@ -28,7 +28,7 @@
   </header>
   <main id="top">
     <div class="intro">
-      <div class="eyebrow">RETIREMENT PLANNING <span>/</span> 2026 ILLUSTRATION</div>
+      <div class="eyebrow">RETIREMENT PLANNING <span>/</span> 2027 ILLUSTRATION</div>
       <h1>Multi-Year Roth Conversion Calculator</h1>
       <p>Model a year-by-year plan to move a Traditional IRA into a Roth IRA. Explore conversion strategies, tax withholding, and Medicare income thresholds using a hypothetical fixed indexed annuity.</p>
     </div>
@@ -42,7 +42,7 @@
           <button type="button" data-mode="percent" aria-pressed="false">Percent of Account Value</button>
         </div>
         <div class="input-grid">
-          <div class="field"><label for="age">Current age<span class="hint">Age at year-end 2026</span></label><input id="age" type="number" value="0" min="40" max="85" step="1" required></div>
+          <div class="field"><label for="age">Current age<span class="hint">Age at year-end 2027</span></label><input id="age" type="number" value="0" min="40" max="85" step="1" required></div>
           <div class="field"><label for="ira">Traditional IRA balance</label><input id="ira" type="text" inputmode="decimal" value="0" data-money required></div>
           <div class="field"><label for="status">Filing status</label><select id="status"><option value="mfj">Married Filing Jointly</option><option value="single">Single</option></select></div>
           <div class="field" id="spouse-field"><label for="spouse">Spouse age<span class="hint">For the age 65 deduction addition</span></label><input id="spouse" type="number" value="0" min="18" max="105" step="1" required></div>
@@ -78,19 +78,19 @@
     </form>
 
     <section id="tax-reference" class="reference-section" aria-labelledby="reference-heading">
-      <div class="section-heading"><h2 id="reference-heading">2026 tax brackets &amp; IRMAA tiers</h2><span id="reference-status" class="muted"></span></div>
+      <div class="section-heading"><h2 id="reference-heading">2027 tax brackets &amp; IRMAA tiers</h2><span id="reference-status" class="muted"></span></div>
       <div class="reference-grid">
         <article class="reference-card">
           <div class="card-heading"><h3>Federal income tax brackets</h3><p>Applied to taxable income, after the standard deduction</p></div>
-          <table class="reference-table"><caption class="sr-only">2026 federal income tax brackets</caption><thead><tr><th scope="col">Rate</th><th scope="col">Taxable income</th></tr></thead><tbody id="brackets-body"></tbody></table>
+          <table class="reference-table"><caption class="sr-only">2027 federal income tax brackets</caption><thead><tr><th scope="col">Rate</th><th scope="col">Taxable income</th></tr></thead><tbody id="brackets-body"></tbody></table>
         </article>
         <article class="reference-card">
           <div class="card-heading"><h3>IRMAA Medicare tiers</h3><p>MAGI from two years prior; premiums per person, per month</p></div>
-          <table class="reference-table irmaa-table"><caption class="sr-only">2026 Medicare Part B premiums and Part D surcharges</caption><thead><tr><th scope="col">MAGI</th><th scope="col">Part B</th><th scope="col">Part D</th></tr></thead><tbody id="irmaa-body"></tbody></table>
+          <table class="reference-table irmaa-table"><caption class="sr-only">2027 Medicare Part B premiums and Part D surcharges</caption><thead><tr><th scope="col">MAGI</th><th scope="col">Part B</th><th scope="col">Part D</th></tr></thead><tbody id="irmaa-body"></tbody></table>
         </article>
       </div>
       <div class="note"><p><strong>How to read these together.</strong> Tax brackets apply after the standard deduction of <span id="deduction"></span>. IRMAA uses MAGI before that deduction. Crossing a tier can increase each enrolled spouse’s Medicare premiums two years later. The bracket strategy stays one dollar below your selected ceiling; fixed and percentage strategies flag crossings without automatically reducing them.</p></div>
-      <p class="source-note">Reference figures: <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" target="_blank" rel="noopener">IRS 2026 brackets</a>, <a href="https://www.irs.gov/pub/irs-prior/f1040es--2026.pdf" target="_blank" rel="noopener">IRS age-based deductions</a>, and <a href="https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles" target="_blank" rel="noopener">CMS 2026 Medicare premiums</a>. Held constant for all projected years.</p>
+      <p class="source-note">Reference figures: <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts" target="_blank" rel="noopener">IRS 2027 brackets</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" target="_blank" rel="noopener">IRS age-based deductions</a>, and <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" target="_blank" rel="noopener">CMS 2027 Medicare premiums</a>. Held constant for all projected years.</p>
     </section>
 
     <section id="results" aria-labelledby="results-heading">
@@ -122,12 +122,12 @@
     <section class="assumptions">
       <h2>Assumptions &amp; limitations</h2>
       <p>This is a hypothetical educational illustration, not tax, legal, investment, or product advice. Results are estimates, not guarantees or a recommendation to convert. Tax withheld is a flat percentage you enter, not a calculation of your actual tax liability. Roth withdrawals are tax-free only when applicable qualification rules are met.</p>
-      <p>The model begins in 2026, assumes a fully pre-tax Traditional IRA, and holds income, tax brackets, and IRMAA thresholds constant. It includes the standard deduction and age-65 additions, but excludes the temporary senior deduction, itemized deductions, state-tax calculations, NIIT, tax credits, and Social Security taxation interactions. Enter MAGI rather than gross income. IRMAA is monitored from age 63 for either spouse on a joint return; disability-based Medicare before age 65 is not modeled. Actual future thresholds may change.</p>
+      <p>The model begins in 2027, assumes a fully pre-tax Traditional IRA, and holds income, tax brackets, and IRMAA thresholds constant at 2027 values. It includes the 2027 standard deduction ($33,200 married filing jointly; $16,600 single) and age-65 additions ($1,700 per spouse on a joint return; $2,100 single), but excludes the temporary senior deduction, itemized deductions, state-tax calculations, NIIT, tax credits, and Social Security taxation interactions. Enter MAGI rather than gross income. IRMAA is monitored from age 63 for either spouse on a joint return. 2027 IRMAA surcharges begin above $224,000 MAGI for joint filers and $112,000 for single filers, with a standard Part B premium of $209.40 a month; premiums are based on MAGI from two years earlier (2025 income for 2027 premiums); disability-based Medicare before age 65 is not modeled. Actual future thresholds may change.</p>
       <p>Index credits are hypothetical and applied after beginning-of-year distributions and conversions. Bonuses may have vesting restrictions; actual contracts may impose caps, spreads, participation rates, surrender charges, fees, and market value adjustments, none of which are modeled. This recreation assumes in-contract Roth conversions do not consume the free withdrawal allowance, while RMDs and withholding do. This is not a standard feature of every annuity; confirm with the carrier. “Free withdrawal” means free of modeled contract charges, not free of income tax. Additional taxes on early distributions before age 59½ are not modeled.</p>
-      <p>RMDs use the Uniform Lifetime Table and an inferred birth year of 2026 minus your entered age. A different table may apply for a spouse more than 10 years younger who is the sole beneficiary. RMDs cannot be converted. This tool does not support inherited IRAs, after-tax IRA basis, or first-RMD deferral. The comparison reinvests after-tax RMDs for both paths, reduces taxable-account growth by a 15% tax-drag assumption, assumes a basis step-up at death for those accounts, and applies a single heirs’ tax-rate discount to remaining Traditional IRA assets. It does not simulate the timing of inherited IRA distributions. Conversions stop after Year 10; the comparison then continues growth and RMDs. Consult qualified tax and financial professionals before acting.</p>
+      <p>RMDs use the Uniform Lifetime Table and an inferred birth year of 2027 minus your entered age. A different table may apply for a spouse more than 10 years younger who is the sole beneficiary. RMDs cannot be converted. This tool does not support inherited IRAs, after-tax IRA basis, or first-RMD deferral. The comparison reinvests after-tax RMDs for both paths, reduces taxable-account growth by a 15% tax-drag assumption, assumes a basis step-up at death for those accounts, and applies a single heirs’ tax-rate discount to remaining Traditional IRA assets. It does not simulate the timing of inherited IRA distributions. Conversions stop after Year 10; the comparison then continues growth and RMDs. Consult qualified tax and financial professionals before acting.</p>
       <p class="source-note">RMD factors: <a href="https://www.irs.gov/publications/p590b" target="_blank" rel="noopener">IRS Publication 590-B, Uniform Lifetime Table</a>. Independently built for Opulence Venture Group. No information is submitted to a server by this calculator.</p>
     </section>
-    <footer><span>OPULENCE VENTURE GROUP</span><span>Educational planning tools · 2026 reference data</span></footer>
+    <footer><span>OPULENCE VENTURE GROUP</span><span>Educational planning tools · 2027 reference data</span></footer>
   </main>
 </body>
 </html>
