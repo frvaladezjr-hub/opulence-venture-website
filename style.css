@@ -938,8 +938,8 @@ p, li, figcaption {
   .partner-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .partner-stack {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-auto-rows: 1fr;
   gap: var(--space-6);
 }
 @media (min-width: 640px) {
