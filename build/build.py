@@ -1150,11 +1150,18 @@ resources_body = """
     <h2 class="section-title reveal" style="margin-top:var(--space-3);margin-bottom:var(--space-5);max-width:32ch;">Specialists we work alongside</h2>
     <p class="body-lg reveal" style="margin-bottom:var(--space-10);max-width:64ch;">For specific business-formation and specialty tax needs outside our core planning work, we coordinate closely with a small network of strategic partner firms. Opulence Venture Group is affiliated with these firms, and any engagement with them is coordinated as part of your broader relationship with us.</p>
     <div class="partner-grid reveal">
-      <div class="partner-card">
-        <div class="partner-card-logo"><img src="assets/images/partner-prime.png" alt="Prime Corporate Services logo" loading="lazy" decoding="async" width="600" height="199" /></div>
-        <h3>Prime Corporate Services</h3>
-        <p>Entity formation, business credit development, and specialty tax preparation for entrepreneurs and small business owners. If you would like to speak directly with Prime about setting up an entity or exploring another Prime service, schedule a call below.</p>
-        <a class="btn btn-primary" style="align-self:flex-start;" href="https://www.primecorporateservices.com/entity-formation-3/?utm_source=GFI&amp;utm_medium=LP&amp;utm_campaign=1668&amp;uid=1109&amp;oid=2&amp;affid=1668" target="_blank" rel="noopener noreferrer">Schedule a Call</a>
+      <div class="partner-stack">
+        <div class="partner-card">
+          <div class="partner-card-logo"><img src="assets/images/partner-prime.png" alt="Prime Corporate Services logo" loading="lazy" decoding="async" width="600" height="199" /></div>
+          <h3>Prime Corporate Services</h3>
+          <p>Entity formation, business credit development, and specialty tax preparation for entrepreneurs and small business owners. If you would like to speak directly with Prime about setting up an entity or exploring another Prime service, schedule a call below.</p>
+          <a class="btn btn-primary" style="align-self:flex-start;" href="https://www.primecorporateservices.com/entity-formation-3/?utm_source=GFI&amp;utm_medium=LP&amp;utm_campaign=1668&amp;uid=1109&amp;oid=2&amp;affid=1668" target="_blank" rel="noopener noreferrer">Schedule a Call</a>
+        </div>
+        <div class="partner-card">
+          <div class="partner-card-logo"><img src="assets/images/partner-gfi.svg" alt="Global Financial Impact logo" loading="lazy" decoding="async" width="600" height="141" /></div>
+          <h3>Global Financial Impact</h3>
+          <p>A financial services and insurance agency designed for helping individuals, families, and businesses secure wealth, gain financial education, and create a lasting legacy.</p>
+        </div>
       </div>
       <div class="partner-card">
         <div class="partner-card-logo"><img src="assets/images/partner-irongate.png" alt="Irongate Business Advisors logo" loading="lazy" decoding="async" width="600" height="239" /></div>
@@ -1178,11 +1185,6 @@ resources_body = """
           </div>
           <p class="mini-calc-note">This calculator provides an estimate based on IronGate Business Advisors&rsquo; published benefit assumptions for a qualifying Section 125 benefits plan. Actual savings depend on the specific plan selected, employee participation, and individual circumstances, which vary. Provided for illustration purposes only and not tax or legal advice &mdash; consult a qualified professional before implementing any plan.</p>
         </div>
-      </div>
-      <div class="partner-card">
-        <div class="partner-card-logo"><img src="assets/images/partner-gfi.svg" alt="Global Financial Impact logo" loading="lazy" decoding="async" width="600" height="141" /></div>
-        <h3>Global Financial Impact</h3>
-        <p>A financial services and insurance agency designed for helping individuals, families, and businesses secure wealth, gain financial education, and create a lasting legacy.</p>
       </div>
     </div>
   </div>
