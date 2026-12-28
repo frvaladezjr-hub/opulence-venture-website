@@ -1179,6 +1179,11 @@ resources_body = """
           <p class="mini-calc-note">This calculator provides an estimate based on IronGate Business Advisors&rsquo; published benefit assumptions for a qualifying Section 125 benefits plan. Actual savings depend on the specific plan selected, employee participation, and individual circumstances, which vary. Provided for illustration purposes only and not tax or legal advice &mdash; consult a qualified professional before implementing any plan.</p>
         </div>
       </div>
+      <div class="partner-card">
+        <div class="partner-card-logo"><img src="assets/images/partner-gfi.svg" alt="Global Financial Impact logo" loading="lazy" decoding="async" width="600" height="141" /></div>
+        <h3>Global Financial Impact</h3>
+        <p>A financial services and insurance agency designed for helping individuals, families, and businesses secure wealth, gain financial education, and create a lasting legacy.</p>
+      </div>
     </div>
   </div>
 </section>
