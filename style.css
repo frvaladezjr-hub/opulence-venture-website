@@ -937,6 +937,14 @@ p, li, figcaption {
 @media (min-width: 640px) {
   .partner-grid { grid-template-columns: repeat(2, 1fr); }
 }
+.partner-stack {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--space-6);
+}
+@media (min-width: 640px) {
+  .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
 .partner-card {
   display: flex;
   flex-direction: column;
