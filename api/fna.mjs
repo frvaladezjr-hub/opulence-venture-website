@@ -20,20 +20,21 @@
 
 import { createHmac } from 'node:crypto';
 import { kv, isValidId, PENDING_KEY } from './fna-activity.mjs';
+import { openShare, finishShare, isToken } from '../server/fna-share-store.mjs';
 import { checklistFor } from '../case-checklists.mjs';
 
 const FNA_AREA = 'Financial Needs Analysis';
 const BIZ_AREA = 'Business Owner Documents';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
-const NAVY = '#00446a';
-const BLUE = '#0084d3';
-const BORDER = '#c9d6e2';
-const MUTED = '#4b5d6f';
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const NAVY = '#00446a';
+export const BLUE = '#0084d3';
+export const BORDER = '#c9d6e2';
+export const MUTED = '#4b5d6f';
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_PDF_B64 = 3_000_000;
 
-function esc(value) {
+export function esc(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -41,7 +42,7 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
-function clean(value, max = 4000) {
+export function clean(value, max = 4000) {
   return String(value == null ? '' : value).trim().slice(0, max);
 }
 
@@ -102,7 +103,7 @@ function emailHtml(d, sections, folderUrl) {
 </body></html>`;
 }
 
-async function resendSend(apiKey, message) {
+export async function resendSend(apiKey, message) {
   const r = await fetch(RESEND_ENDPOINT, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -112,7 +113,7 @@ async function resendSend(apiKey, message) {
   return r.json().catch(() => ({}));
 }
 
-async function callCaseScript(url, payload) {
+export async function callCaseScript(url, payload) {
   const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -132,7 +133,7 @@ function signCaseToken(payload, secret) {
   return `${body}.${sig}`;
 }
 
-function siteUrl(req) {
+export function siteUrl(req) {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'opulenceventuregroup.com';
   const proto = req.headers['x-forwarded-proto'] || 'https';
@@ -231,6 +232,23 @@ export default async function handler(req, res) {
   if (!EMAIL_RE.test(d.email)) return res.status(400).json({ error: 'Please provide a valid client email address.' });
 
   const sections = Array.isArray(body.sections) ? body.sections.slice(0, 12) : [];
+
+  // Finished by the client from an agent's link: add the agent's private notes back in.
+  // A storage problem here never blocks the submission.
+  let shareToken = '';
+  if (body.share && isToken(body.share.token)) {
+    try {
+      const { record } = await openShare(kv(), body.share.token, body.share.pin);
+      shareToken = body.share.token;
+      if (record.notes) {
+        sections.push({ title: 'Agent Notes (Not Shown To Client)', groups: [{ kv: [['Agent notes', record.notes]] }] });
+        if (body.data && body.data.data && body.data.data.f) body.data.data.f['next.notes'] = record.notes;
+      }
+    } catch (error) {
+      if (error.code === 'submitted') return res.status(409).json({ error: error.message, code: 'submitted' });
+      console.error('FNA shared form lookup failed:', error.message);
+    }
+  }
   const fileBase = clean(body.fileBase, 120).replace(/[^A-Za-z0-9-]/g, '') || 'Opulence-FNA';
   const attachments = [];
   const pdf = typeof body.pdf === 'string' ? body.pdf.replace(/\s/g, '') : '';
@@ -305,6 +323,11 @@ export default async function handler(req, res) {
     .forEach((r) => console.error('FNA notification failed:', r.reason && r.reason.message));
   if (!officeResults.some((r) => r.status === 'fulfilled')) {
     return res.status(502).json({ error: 'Submission could not be delivered.' });
+  }
+
+  if (shareToken) {
+    try { await finishShare(kv(), shareToken); }
+    catch (error) { console.error('FNA shared form cleanup failed:', error.message); }
   }
 
   // Client confirmation with the document checklist and upload button (agent copied).

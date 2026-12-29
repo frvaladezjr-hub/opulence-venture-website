@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261228b">
 </head>
 <body>
   <a class="skip" href="#form">Skip to form</a>
@@ -22,9 +22,8 @@
       <div class="header-actions">
         <span class="save-status" id="saveStatus" aria-live="polite"></span>
         <button class="btn btn-ghost" type="button" id="saveProgressBtn" title="Saves your answers in this browser and downloads a data file you can open on another device">Save progress</button>
-        <button class="btn btn-ghost" type="button" id="openBtn">Open data file</button>
-        <input type="file" id="openFile" accept="application/json,.json" hidden>
         <button class="btn btn-ghost" type="button" id="clearBtn">Clear form</button>
+        <button class="btn btn-ghost" type="button" id="sendClientBtn" data-send-client>Send to Client</button>
         <button class="btn btn-primary" type="button" data-review>Review &amp; Submit</button>
       </div>
     </div>
@@ -35,11 +34,13 @@
 
   <main id="top">
     <div class="intro">
-      <div class="eyebrow">ADVANCED PLANNING <span>/</span> AGENT-GUIDED INTAKE</div>
+      <div class="eyebrow" id="introEyebrow">ADVANCED PLANNING <span>/</span> AGENT-GUIDED INTAKE</div>
       <h1>Financial Needs Analysis</h1>
-      <p>Complete this live with the client. Add as many accounts, dependents, properties and debts as needed. Totals, tax-bucket percentages and the planning snapshot update as you type.</p>
+      <p id="introText">Complete this live with the client. Add as many accounts, dependents, properties and debts as needed. Totals, tax-bucket percentages and the planning snapshot update as you type.</p>
     </div>
+    <div class="left-panel" id="leftPanel" hidden></div>
     <form id="form" novalidate autocomplete="off"></form>
+    <div class="open-saved"><button class="text-link" type="button" id="openBtn">Open saved form</button><input type="file" id="openFile" accept="application/json,.json" hidden></div>
     <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Company <input type="text" id="fna_hp" tabindex="-1" autocomplete="off"></label></div>
   </main>
 
@@ -77,9 +78,30 @@
     </div>
   </div>
 
+  <div class="modal" id="sendModal" role="dialog" aria-modal="true" aria-labelledby="sendTitle" hidden>
+    <div class="modal-card send-card">
+      <div class="modal-head"><h2 id="sendTitle">Send to client to finish</h2><button class="icon-btn" type="button" data-close aria-label="Close">×</button></div>
+      <div class="modal-body" id="sendBody"></div>
+      <div class="modal-foot" id="sendFoot"></div>
+    </div>
+  </div>
+  <div class="share-gate" id="shareGate" hidden>
+    <form class="gate-card" id="gateForm" novalidate>
+      <div class="eyebrow">OPULENCE VENTURE GROUP</div>
+      <h1 id="gateTitle">Finish your Financial Needs Analysis</h1>
+      <p id="gateText">To protect your information, enter the last 4 digits of your cell phone number.</p>
+      <div id="gateFields">
+        <label for="gatePin">Last 4 digits of your cell phone</label>
+        <input id="gatePin" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+        <p class="field-error" id="gateError" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit" id="gateBtn">Open My Form</button>
+      </div>
+    </form>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="autosave.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261228b"></script>
 </body>
 </html>

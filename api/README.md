@@ -66,3 +66,16 @@ The summary runs from two Vercel Cron schedules in `vercel.json` (01:00 and
 02:00 UTC) so it stays at 6 PM across daylight saving time; only the run that
 lands in the 6 PM Pacific hour sends, once per day. Optionally set
 `CRON_SECRET` in Vercel to lock the summary endpoint to Vercel Cron.
+
+### Send to Client (`fna-share.mjs`)
+
+An agent can start the analysis and email the client a private link to finish it.
+
+- Sending needs the Agent Resources access code (or an active sign-in).
+- The client opens the link with the last 4 digits of their cell phone. Eight wrong
+  tries lock the link for an hour.
+- Answers are encrypted in Upstash with a key that exists only in the link, last
+  30 days (`FNA_LINK_DAYS`), and are erased when the client submits.
+- Agent notes are never shown to the client; they are added back to the office email,
+  Case Summary and data file on submission (not the client's PDF).
+- Email uses the same route as the client confirmation in `/api/fna`. No new settings.

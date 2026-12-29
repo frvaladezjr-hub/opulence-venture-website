@@ -105,6 +105,9 @@
   };
 
   /* ---------- State ---------- */
+  // Set while a client is finishing a form an agent sent them.
+  let shared = null;
+  const who = (agentText, clientText) => shared ? clientText : agentText;
   let S = blank();
   function blank() {
     const r = {};
@@ -177,7 +180,7 @@
   function spouseCard() {
     return `<div class="card" data-show="hasSpouse:Yes" id="card_spouse">
       <div class="card-head"><h3>Spouse / Partner</h3></div>
-      <p class="card-sub" style="margin:-4px 0 14px">Shares the client’s home address above.</p>
+      <p class="card-sub" style="margin:-4px 0 14px">Shares ${who('the client’s', 'your')} home address above.</p>
       <div class="grid">
         ${inp('spouse.firstName', 'First Name', { req: true })}
         ${inp('spouse.middleInitial', 'Middle Initial', { ph: 'M.', max: 2 })}
@@ -252,14 +255,14 @@
     const s = SECTIONS;
     const html = `
     <section class="section" id="${s[0].id}">${secHead(s[0])}
-      <div class="question-row">${radios('hasSpouse', 'Does the client have a spouse/partner?', YN)}
+      <div class="question-row">${radios('hasSpouse', who('Does the client have a spouse/partner?', 'Do you have a spouse/partner?'), YN)}
         ${selF('marital', 'Marital status', ['Married', 'Domestic partner', 'Single', 'Divorced', 'Widowed', 'Separated'])}</div>
-      ${personCard('client', 'Client')}
+      ${personCard('client', who('Client', 'Your Information'))}
       ${personCard('spouse', 'Spouse / Partner')}
       <div class="card">
         ${radios('hasDependents', 'Any dependents?', YN)}
         <div data-show="hasDependents:Yes" style="margin-top:16px">
-          <p class="card-sub" style="margin-bottom:12px">Add each child or other person who relies on the client financially. Names added here appear in the education and insurance dropdowns.</p>
+          <p class="card-sub" style="margin-bottom:12px">Add each child or other person who relies on ${who('the client', 'you')} financially. Names added here appear in the education and insurance dropdowns.</p>
           ${repBlock('dependents')}
         </div>
       </div>
@@ -278,7 +281,7 @@
           ${inp('ret.savings', '2. How much money would you need to have saved up to retire on your terms?', { type: 'money', span: 'all' })}
           ${inp('ret.annual', '3. How much income would you need annually to retire comfortably?', { type: 'money', span: 'all' })}
         </div>
-        ${area('ret.picture', '', { ph: 'Travel, family, hobbies, where they live, how they spend a typical week…' })}
+        ${area('ret.picture', '', { ph: who('Travel, family, hobbies, where they live, how they spend a typical week…', 'Travel, family, hobbies, where you live, how you spend a typical week…') })}
         <div class="final-q">
           <h3>Final Question</h3>
           <p class="script">If we could put a plan in place designed to help you retire at age <span class="fill" data-fill="age">______</span> with <span class="fill" data-fill="yearly">$_____</span> in annual income, is there any reason you wouldn’t want to see how that works?</p>
@@ -290,7 +293,7 @@
     </section>
 
     <section class="section" id="${s[2].id}">${secHead(s[2])}
-      <p class="section-intro">Write down the client’s goals in their own words — what they want, rough amounts and when.</p>
+      <p class="section-intro">${who('Write down the client’s goals in their own words — what they want, rough amounts and when.', 'Tell us your goals in your own words: what you want, rough amounts and when.')}</p>
       <div class="goal-cols">
         ${goalCol('short', 'goalsShort', 'Short-term', 'Within the next 1–2 years')}
         ${goalCol('mid', 'goalsMid', 'Mid-term', '3–5 years from now')}
@@ -363,12 +366,12 @@
         <p style="margin-bottom:20px"><a class="btn btn-primary btn-schedule" href="https://calendly.com/apdivision/retirement-planning-clone" target="_blank" rel="noopener">Schedule Follow-Up</a></p>
         <div class="grid">
           ${selF('next.format', 'Meeting format', ['In person', 'Zoom / video', 'Phone'])}
-          ${inp('next.agent', 'Agent name')}
-          ${inp('next.agentEmail', 'Agent email', { type: 'email' })}
-          ${area('next.notes', 'Agent notes', { span: 2, ph: 'Key concerns, follow-up items, documents to request…' })}
+          ${inp('next.agent', 'Agent name', { ro: !!shared })}
+          ${inp('next.agentEmail', 'Agent email', { type: 'email', ro: !!shared })}
+          ${shared ? '' : area('next.notes', 'Agent notes', { span: 2, ph: 'Key concerns, follow-up items, documents to request…' })}
         </div>
       </div>
-      <div class="submit-row"><button class="btn btn-primary" type="button" data-review>Review &amp; Submit ✓</button></div>
+      <div class="submit-row">${shared ? '' : '<button class="btn btn-ghost" type="button" data-send-client>Send to Client to Finish</button>'}<button class="btn btn-primary" type="button" data-review>Review &amp; Submit ✓</button></div>
     </section>`;
     $('#form').innerHTML = html;
     // Q4 label with live age
@@ -474,6 +477,7 @@
     $$('input[type=checkbox][data-f^="goal."]').forEach(cb => { const a = $(`[data-f="${cb.dataset.f}.amt"]`); if (a) a.disabled = !cb.checked; });
     // computed cells
     $$('[data-comp]').forEach(el => { const [k, i, col] = el.dataset.comp.split('.'); const r = S.r[k][+i]; if (r) el.value = REP[k].cols[col].fn(r); });
+    if (shared) paintLeft();
     ['snap.net', 'snap.gap'].forEach(k => { const el = $(`[data-out="${k}"]`); if (el) el.classList.toggle('neg', k === 'snap.net' && c[k] < 0); });
   }
 
@@ -485,14 +489,15 @@
   function timeNow() { return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
   function storeNow() {
     clearTimeout(saveTimer); saveTimer = null;
+    if (shared) { shareSave(); return true; }
     try {
       if (!STORE) throw new Error('no store');
       STORE.set(JSON.stringify({ app: 'Opulence FNA', version: 1, savedAt: new Date().toISOString(), data: S }));
       dirty = false; setStatus('Saved on this device ' + timeNow()); return true;
     } catch (e) { dirty = true; setStatus('Unsaved changes'); return false; }
   }
-  function save() { dirty = true; setStatus('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(storeNow, 600); }
-  function forgetStored() { clearTimeout(saveTimer); saveTimer = null; try { if (STORE) STORE.remove(); } catch (e) {} }
+  function save() { dirty = true; setStatus('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(storeNow, shared ? 1500 : 600); }
+  function forgetStored() { clearTimeout(saveTimer); saveTimer = null; if (shared) return; try { window.localStorage.removeItem(SENT_KEY); } catch (e) {} lastSent = null; try { if (STORE) STORE.remove(); } catch (e) {} }
   function restoreStored() {
     let raw = null; try { raw = STORE ? STORE.get() : null; } catch (e) { return; }
     if (!raw) return;
@@ -502,7 +507,9 @@
       setStatus('Progress restored' + (when ? ' from ' + when.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''));
     } catch (e) { forgetStored(); }
   }
-  function saveProgress() { const ok = storeNow(); downloadJSON(); setStatus(ok ? 'Progress saved ' + timeNow() + ' and file downloaded' : 'Progress file downloaded'); }
+  function saveProgress() {
+    if (shared) { dirty = true; shareSave(true); return; }
+    const ok = storeNow(); downloadJSON(); setStatus(ok ? 'Progress saved ' + timeNow() + ' and file downloaded' : 'Progress file downloaded'); }
   function importData(obj) {
     const d = obj && obj.data ? obj.data : obj;
     if (!d || !d.f || !d.r) throw new Error('bad');
@@ -562,7 +569,8 @@
       const k = del.dataset.del; S.r[k].splice(+del.dataset.i, 1); renderRep(k);
       const btn = $(`[data-add="${k}"]`); if (btn) btn.focus();
       afterRepChange(k);
-    } else if (e.target.closest('[data-review]')) openReview();
+    } else if (e.target.closest('[data-send-client]')) openSend();
+    else if (e.target.closest('[data-review]')) openReview();
     else if (e.target.closest('[data-close]')) closeModals();
   }
   function afterRepChange(k) { if (k === 'dependents') { renderRep('education'); renderRep('coverage'); } paint(); save(); Activity.touch(); }
@@ -667,7 +675,8 @@
     $('#reviewModal').hidden = false; document.body.style.overflow = 'hidden';
     $('#reviewModal .icon-btn').focus();
   }
-  function closeModals() { $$('.modal').forEach(m => { m.hidden = true; }); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  function closeModals() { $$('.modal').forEach(m => { m.hidden = true; }); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus();
+    if (shared && shared.done) lockGate('Thank you', 'Your Financial Needs Analysis has been submitted. If something needs to change, please contact your advisor.'); }
 
   /* ---------- Exports ---------- */
   function fileBase() {
@@ -746,7 +755,7 @@
     const newId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20);
     let st = { id: newId(), started: false, changed: false }, startTimer = null;
     try { const raw = window.localStorage.getItem(ACT_KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) {}
-    function persist() { try { window.localStorage.setItem(ACT_KEY, JSON.stringify(st)); } catch (e) {} }
+    function persist() { if (shared) return; try { window.localStorage.setItem(ACT_KEY, JSON.stringify(st)); } catch (e) {} }
     function hasName() { return F('client.firstName').trim().length > 0 && F('client.lastName').trim().length > 1; }
     function answered() {
       return SECTIONS.filter(s => {
@@ -782,9 +791,12 @@
       if (st.started || !hasName()) return;
       st.started = true; persist(); send('started', leaving);
     }
-    function fresh() { clearTimeout(startTimer); startTimer = null; st = { id: newId(), started: false, changed: false }; try { window.localStorage.removeItem(ACT_KEY); } catch (e) {} }
+    function fresh() { clearTimeout(startTimer); startTimer = null; st = { id: newId(), started: false, changed: false }; if (shared) return; try { window.localStorage.removeItem(ACT_KEY); } catch (e) {} }
     return {
       id: () => st.id,
+      answered,
+      // The client continues the agent's entry, so no second "started" alert goes out.
+      adopt(id) { clearTimeout(startTimer); startTimer = null; st = { id: id || newId(), started: true, changed: false }; },
       touch() {
         st.changed = true; persist();
         // Wait until they pause typing so the alert carries the full name.
@@ -815,6 +827,7 @@
     const errs = validate();
     if (errs.length) { openReview(); return; }
     btn.disabled = true; btn.textContent = 'Submitting…';
+    if (shared) { clearTimeout(saveTimer); saveTimer = null; }
     let pdf = '';
     try { if (window.jspdf && window.jspdf.jsPDF) pdf = buildPDF().output('datauristring').split(',')[1]; } catch (e) { pdf = ''; }
     const payload = {
@@ -827,19 +840,171 @@
       data: { app: 'Opulence FNA', version: 1, savedAt: new Date().toISOString(), data: S },
       businessOwner: F('client.employment') === 'Self-Employed / Business Owner' || F('spouse.employment') === 'Self-Employed / Business Owner',
       activityId: Activity.id(),
+      share: shared ? { token: shared.token, pin: shared.pin } : undefined,
       company: ($('#fna_hp') || {}).value || ''
     };
     try {
       const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (res.status === 409 && shared) { closeModals(); lockGate('Already submitted', 'This Financial Needs Analysis has already been submitted. Thank you. If something needs to change, please contact your advisor.'); return; }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const out = await res.json().catch(() => ({}));
+      if (shared) { shared.done = true; $('#leftPanel').hidden = true; }
       forgetStored(); Activity.submitted(); dirty = false; $('#saveStatus').textContent = 'Submitted';
-      $('#reviewBody').innerHTML = `<div class="rv-success"><div class="rv-check" aria-hidden="true">✓</div><h3>Financial Needs Analysis received</h3><p>Thank you. Opulence Venture Group has received ${esc([F('client.firstName'), F('client.lastName')].filter(Boolean).join(' ') || 'this client')}’s analysis and will follow up about next steps.</p>${uploadPanel(out && out.upload, out && out.confirmationEmail)}<p class="hint">You can still download a PDF or data file for your records.</p></div>`;
+      $('#reviewBody').innerHTML = `<div class="rv-success"><div class="rv-check" aria-hidden="true">✓</div><h3>Financial Needs Analysis received</h3><p>Thank you. Opulence Venture Group has received ${shared ? 'your' : esc([F('client.firstName'), F('client.lastName')].filter(Boolean).join(' ') || 'this client') + '’s'} analysis and will follow up about next steps.</p>${uploadPanel(out && out.upload, out && out.confirmationEmail)}<p class="hint">You can still download a PDF${shared ? '' : ' or data file'} for your records.</p></div>`;
       btn.hidden = true;
+      if (shared) $('#reviewModal .modal-foot [data-close]').textContent = 'Close';
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Try again';
       alertInline('The form couldn’t be submitted right now. Please try again, or use “Download PDF” and email it to info@opulenceinvestments.net.');
     }
+  }
+
+  /* ---------- Send to client (agent side) ---------- */
+  const SHARE_URL = window.FNA_SHARE_URL || '/api/fna-share';
+  const AGENT_URL = window.FNA_AGENT_URL || '/api/agent-resources';
+  const SENT_KEY = 'opulence-fna-sent-v1';
+  let lastSent = null, agentToken = '';
+  try { lastSent = JSON.parse(window.localStorage.getItem(SENT_KEY) || 'null'); } catch (e) {}
+  async function post(url, body, headers, keepalive) {
+    const res = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: JSON.stringify(body), keepalive: !!keepalive });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(out.error || 'Something went wrong. Please try again.'); e.status = res.status; e.code = out.code; throw e; }
+    return out;
+  }
+  const sendErr = m => { const el = $('#sendErr'); if (el) { el.textContent = m || ''; el.hidden = !m; } };
+  function showModal(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+  function openSend() {
+    const v = n => esc(F(n));
+    $('#sendTitle').textContent = 'Send to client to finish';
+    $('#sendBody').innerHTML = `<p>Your client gets an email with a private link. What you’ve filled in so far is already there, and their finished form comes back to Opulence like any other.</p>
+      <div class="send-grid">
+        <label>Client first name<input type="text" data-s="client.firstName" value="${v('client.firstName')}"></label>
+        <label>Client last name<input type="text" data-s="client.lastName" value="${v('client.lastName')}"></label>
+        <label>Client email<input type="email" data-s="client.email" value="${v('client.email')}"></label>
+        <label>Client cell phone<input type="tel" data-s="client.cellPhone" value="${v('client.cellPhone')}"></label>
+        <label>Your name<input type="text" data-s="next.agent" value="${v('next.agent')}"></label>
+        <label>Your email <small>(gets a copy)</small><input type="email" data-s="next.agentEmail" value="${v('next.agentEmail')}"></label>
+      </div>
+      <label class="send-code" id="codeWrap" hidden>Agent access code<input type="password" inputmode="numeric" maxlength="4" id="agentCode" autocomplete="off"></label>
+      <p class="hint">The client opens the link with the last 4 digits of their cell phone. Agent notes are never shown to the client.</p>
+      <p class="field-error" id="sendErr" role="alert" hidden></p>`;
+    $('#sendFoot').innerHTML = '<button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="button" id="sendGo">Send to Client</button>';
+    $('#sendGo').addEventListener('click', doSend);
+    $$('[data-s]').forEach(i => i.addEventListener('input', () => {
+      S.f[i.dataset.s] = i.value; const el = document.getElementById('f_' + i.dataset.s); if (el) el.value = i.value;
+      clearErr(i.dataset.s); save(); Activity.touch();
+    }));
+    showModal('#sendModal');
+    ($$('[data-s]').find(i => !i.value) || $('#sendGo')).focus();
+  }
+  async function doSend() {
+    sendErr('');
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!F('client.firstName').trim() || !F('client.lastName').trim()) return sendErr('Enter the client’s first and last name.');
+    if (!ok.test(F('client.email').trim())) return sendErr('Enter a valid client email.');
+    if (F('client.cellPhone').replace(/\D/g, '').length < 10) return sendErr('Enter the client’s full cell phone number.');
+    if (F('next.agentEmail') && !ok.test(F('next.agentEmail').trim())) return sendErr('Your email doesn’t look valid.');
+    const btn = $('#sendGo'), code = $('#agentCode').value.trim(), needCode = !$('#codeWrap').hidden;
+    if (needCode && !/^\d{4}$/.test(code)) return sendErr('Enter your 4-digit agent access code.');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      if (needCode) { const a = await post(AGENT_URL, { code }); agentToken = a.token || ''; }
+      const out = await post(SHARE_URL, { action: 'send', data: S, activityId: Activity.id(), previous: lastSent ? lastSent.token : '' }, agentToken ? { Authorization: 'Bearer ' + agentToken } : {});
+      lastSent = { token: out.token };
+      try { window.localStorage.setItem(SENT_KEY, JSON.stringify(lastSent)); } catch (e) {}
+      sentScreen(out);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Send to Client';
+      if (e.code === 'agent') { agentToken = ''; const first = $('#codeWrap').hidden; $('#codeWrap').hidden = false; $('#agentCode').focus(); sendErr(first ? 'Enter your agent access code (the same one you use for Agent Resources), then click Send again.' : e.message); return; }
+      if (e.status === 401) { $('#agentCode').value = ''; $('#agentCode').focus(); }
+      sendErr(e.status ? e.message + (e.status === 429 && !e.code ? ' Please wait 15 minutes and try again.' : '') : 'The form couldn’t be sent. Check your connection and try again.');
+    }
+  }
+  function sentScreen(out) {
+    const link = window.FNA_PREVIEW ? location.href.split('#')[0] + '#c=' + out.token : out.url;
+    $('#sendTitle').textContent = out.emailed ? 'Sent to ' + F('client.firstName') : 'Link ready to share';
+    $('#sendBody').innerHTML = `<p>${out.emailed ? 'We emailed the link to <b>' + esc(F('client.email')) + '</b>' + (F('next.agentEmail') ? ' and sent you a copy' : '') + '.' : 'The email didn’t go through, but the link works. Copy it and send it to your client yourself.'}</p>
+      <label class="send-code wide">Private link<input type="text" readonly id="sentLink" value="${esc(link)}"></label>
+      <p class="hint">You can also text this link. It works until ${esc(out.expires)}. You’ll get the completed form by email when they submit.</p>
+      <p class="send-note">From here on, let the client make changes in their link. Edits you make on this page won’t reach them.</p>`;
+    $('#sendFoot').innerHTML = `<button class="btn btn-ghost" type="button" id="copyLink">Copy link</button>${window.FNA_PREVIEW ? '<button class="btn btn-ghost" type="button" id="viewAsClient">See the client’s view</button>' : ''}<button class="btn btn-ghost" type="button" id="sentNew">Start a new form</button><button class="btn btn-primary" type="button" data-close>Done</button>`;
+    $('#copyLink').addEventListener('click', async () => {
+      const i = $('#sentLink'); i.select();
+      try { await navigator.clipboard.writeText(link); } catch (e) { document.execCommand('copy'); }
+      $('#copyLink').textContent = 'Copied';
+    });
+    if ($('#viewAsClient')) $('#viewAsClient').addEventListener('click', () => { closeModals(); location.hash = 'c=' + out.token; });
+    $('#sentNew').addEventListener('click', () => {
+      Activity.leave(); forgetStored(); Activity.submitted(); S = blank(); dirty = false; closeModals();
+      buildForm(); hydrateFields(); renderAllReps(); paint(); navObserver(); window.scrollTo(0, 0); setStatus('New form started');
+    });
+  }
+
+  /* ---------- Finish a form an agent sent (client side) ---------- */
+  const linkToken = () => { const m = /^#c=([A-Za-z0-9_-]{43})$/.exec(location.hash); return m ? m[1] : ''; };
+  let saving = false, saveAgain = false;
+  function openGate() {
+    closeModals(); document.body.classList.add('gated'); $('#shareGate').hidden = false; $('#gateFields').hidden = false;
+    $('#gatePin').value = ''; $('#gateError').hidden = true; $('#gatePin').focus();
+  }
+  function lockGate(title, text) {
+    dirty = false; clearTimeout(saveTimer); saveTimer = null;
+    document.body.classList.add('gated'); $('#shareGate').hidden = false; $('#gateFields').hidden = true;
+    $('#gateTitle').textContent = title; $('#gateText').textContent = text;
+  }
+  async function unlockShared(e) {
+    e.preventDefault();
+    const token = linkToken(), pin = $('#gatePin').value.trim(), err = $('#gateError'), btn = $('#gateBtn');
+    const fail = m => { err.textContent = m; err.hidden = false; $('#gatePin').select(); };
+    if (!/^\d{4}$/.test(pin)) return fail('Enter 4 digits.');
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Opening…';
+    try {
+      const out = await post(SHARE_URL, { action: 'open', token, pin });
+      shared = { token, pin, rev: out.rev, agent: out.agentName || '', done: false };
+      Activity.adopt(out.activityId);
+      document.body.classList.add('client-mode');
+      $('#introEyebrow').textContent = 'YOUR PRIVATE FORM';
+      $('#introText').textContent = (shared.agent || 'Your advisor') + ' started this with you. Fill in what is still blank and correct anything that looks off. Your answers save as you go, and you can come back anytime with the same link. If you’re not sure about something, leave it blank.';
+      $('#saveProgressBtn').textContent = 'Save & finish later'; $('#saveProgressBtn').title = 'Saves your answers so you can return with the same link';
+      $('#reviewTitle').textContent = 'Your summary';
+      importData(out.data); dirty = false; setStatus('All answers saved');
+      $('#shareGate').hidden = true; document.body.classList.remove('gated'); window.scrollTo(0, 0);
+    } catch (x) {
+      if (x.code === 'expired') lockGate('This link has expired', x.message);
+      else if (x.code === 'submitted') lockGate('Already submitted', x.message + ' If something needs to change, please contact your advisor.');
+      else fail(x.status ? x.message : 'We couldn’t open your form. Check your connection and try again.');
+    }
+    btn.disabled = false; btn.textContent = 'Open My Form';
+  }
+  async function shareSave(announce) {
+    if (!shared || shared.done) return;
+    if (saving) { saveAgain = true; return; }
+    saving = true;
+    try {
+      const body = { action: 'save', token: shared.token, pin: shared.pin, rev: shared.rev, data: S };
+      const out = await post(SHARE_URL, body, null, JSON.stringify(body).length < 50000);
+      shared.rev = out.rev;
+      if (!saveAgain && !saveTimer) dirty = false;
+      setStatus('Saved ' + timeNow());
+      if (announce) { $('#sendTitle').textContent = 'Your answers are saved'; $('#sendBody').innerHTML = '<p>You can close this page. When you’re ready to finish, open the same link from your email and enter the last 4 digits of your cell phone.</p>'; $('#sendFoot').innerHTML = '<button class="btn btn-primary" type="button" data-close>OK</button>'; showModal('#sendModal'); }
+    } catch (e) {
+      dirty = true; setStatus('Not saved yet');
+      if (e.code === 'submitted' || e.code === 'expired') lockGate(e.code === 'submitted' ? 'Already submitted' : 'This link has expired', e.message);
+      else if (e.code === 'conflict') { lockGate('This form is open somewhere else', 'Newer answers were saved from another window or device. Close that one, then reload this page to continue from the latest copy.'); }
+      else {
+        if (announce) { $('#sendTitle').textContent = 'Not saved yet'; $('#sendBody').innerHTML = '<p>We couldn’t save your answers. Check your connection and try again before closing this page.</p>'; $('#sendFoot').innerHTML = '<button class="btn btn-primary" type="button" data-close>OK</button>'; showModal('#sendModal'); }
+        clearTimeout(saveTimer); saveTimer = setTimeout(storeNow, 10000);
+      }
+    }
+    saving = false;
+    if (saveAgain) { saveAgain = false; shareSave(); }
+  }
+  function paintLeft() {
+    if (!shared || shared.done) return;
+    const has = Activity.answered(), left = SECTIONS.filter(s => s.id !== 'sec-g' && !has.includes(s.letter + ' · ' + s.nav));
+    const need = REQUIRED.filter(([n]) => !F(n).trim());
+    const p = $('#leftPanel'); p.hidden = false;
+    p.innerHTML = (left.length || need.length ? `<b>Still blank:</b> ${need.map(([n, l]) => `<a href="#sec-a">${esc(l.replace(/^Client /, '').replace(/^./, c => c.toUpperCase()))} (required)</a>`).concat(left.map(s => `<a href="#${s.id}">${esc(s.nav)}</a>`)).join('')}` : '<b>Every section has answers.</b> Look it over, then click Review &amp; Submit.');
   }
 
   /* ---------- Section nav highlighting ---------- */
@@ -883,7 +1048,9 @@
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.modal').some(m => !m.hidden)) closeModals(); });
     $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
-    restoreStored();
+    window.addEventListener('hashchange', () => { if (linkToken()) openGate(); });
+    $('#gateForm').addEventListener('submit', unlockShared);
+    if (linkToken()) openGate(); else restoreStored();
     navObserver(); loadLogo();
     $('#saveProgressBtn').addEventListener('click', saveProgress);
     $('#openBtn').addEventListener('click', () => $('#openFile').click());
