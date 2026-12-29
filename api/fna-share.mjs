@@ -105,7 +105,7 @@ async function send(req, body, store) {
     await sendInvite({
       to: [d.email], cc: d.agentEmail && d.agentEmail.toLowerCase() !== d.email.toLowerCase() ? [d.agentEmail] : [],
       reply_to: d.agentEmail || (process.env.NOTIFY_TO || 'info@opulenceinvestments.net').split(',')[0].trim(),
-      subject: `${d.firstName.replace(/\s+/g, ' ')}, pick up where we left off on your Financial Needs Analysis`, html: inviteHtml({ ...d, url, expires }),
+      subject: `${d.firstName.replace(/\s+/g, ' ')}, let’s finish your Financial Needs Analysis`, html: inviteHtml({ ...d, url, expires }),
     });
     emailed = true;
   } catch (error) { console.error('FNA client link email failed:', error.message); }
