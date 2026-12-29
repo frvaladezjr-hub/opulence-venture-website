@@ -222,7 +222,29 @@
     link.setAttribute('aria-label','Open '+item.title+' on its own page');
     return link;
   }
+  // PDFs open in their own browser tab so the reader can use the whole window.
+  function pdfTab(item,className){
+    var link=element('a',null,className);
+    link.href=pageHref(item);link.target='_blank';
+    if(cookieMode)link.rel='noopener';
+    // Preview only: hand the test session to the new tab through its window name.
+    else link.addEventListener('click',function(){link.target=SAVED_PREFIX+JSON.stringify({token:token,expiresAt:Date.now()+3600000});});
+    link.setAttribute('aria-label','View '+item.title+' (opens in a new tab)');
+    return link;
+  }
+  function pdfCard(item){
+    var card=element('article',null,'agent-resource-card agent-resource-embedded');
+    var thumb=pdfTab(item,'agent-thumb agent-thumb--pdf');
+    var img=element('img');img.alt='';img.decoding='async';
+    thumb.append(img,element('span','PDF','agent-thumb-badge'));
+    if(item.cover){img.src=item.cover;img.width=640;img.height=360;thumb.classList.add('has-image');}
+    else loadThumb(item.embed.id,img,thumb);
+    var view=pdfTab(item,'btn btn-outline');view.textContent='View PDF';
+    card.append(thumb,element('span',(item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'),element('h3',item.title),element('p',item.description),view);
+    return card;
+  }
   function resourceCard(item){
+    if(!itemView&&item.embed&&item.embed.format==='pdf')return pdfCard(item);
     var card=element('article',null,'agent-resource-card');
     if(item.embed && ['video','guide','pdf'].includes(item.embed.format)) {
       var thumb=element('button',null,'agent-thumb agent-thumb--'+(item.embed.format==='pdf'?'pdf':'video'));
@@ -305,13 +327,14 @@
             download.href=objectUrl;download.download=item.title.replace(/[^\w -]/g,'')+'.pdf';
             mount.append(download);
             try {
-              var viewerModule=await import(new URL('./agent-pdf-viewer.mjs',document.baseURI).href);
+              var viewerModule=await import(new URL('./agent-pdf-viewer.mjs?v=20261228',document.baseURI).href);
               if(!active)return;
-              pdfCleanup=await viewerModule.mountPdf({mount:mount,blob:blob,title:item.title,status:status,isActive:function(){return active;}});
+              pdfCleanup=await viewerModule.mountPdf({mount:mount,blob:blob,title:item.title,status:status,isActive:function(){return active;},download:download,onClose:closeReader});
               if(!active){pdfCleanup();return;}
               load.replaceWith(close);
             } catch(pdfError) {
-              if(active){load.replaceWith(close);status.textContent='The inline reader is unavailable. You can still download the original PDF.';}
+              document.documentElement.classList.remove('agent-pdf-open');mount.replaceChildren(download);
+              if(active){load.replaceWith(close);status.textContent='The reader is unavailable. You can still download the original PDF.';}
             }
             return;
           }
@@ -455,6 +478,11 @@
       if(turn!==epoch)return;
       token=''; forgetSession(); byId('agent-session-status').textContent='';
     }
+  }
+  // Closes the PDF's tab; if the browser keeps it open, returns to the library instead.
+  function closeReader(){
+    window.close();
+    setTimeout(function(){location.href=byId('agent-item-back').href;},200);
   }
   function renderItem(){
     var id=new URLSearchParams(location.search).get('id')||'';
