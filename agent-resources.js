@@ -276,7 +276,7 @@
       if(item.cover){img.src=item.cover;img.width=640;img.height=360;thumb.classList.add('has-image');}
       else loadThumb(item.embed.id,img,thumb);
     }
-    card.append(element('span',(item.type==='video'?'Video':item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'));
+    card.append(element('span',(item.type==='video'||(item.embed&&item.embed.format==='video')?'Video':item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'));
     card.append(element('h3',item.title));
     card.append(element('p',item.description));
     if(item.embed&&!itemView)card.append(pageLink(item));
