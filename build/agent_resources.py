@@ -342,7 +342,7 @@ def body():
     <p id="agent-session-status" class="agent-help" role="status" aria-live="polite"></p>
   </div>
 </section>
-<script src="agent-resources.js?v=20261229q" defer></script>
+<script src="agent-resources.js?v=20261229r" defer></script>
 <script src="ss-quick-calc.js" defer></script>
 """
 
@@ -369,5 +369,5 @@ def item_body():
     <p id="agent-session-status" class="agent-help" role="status" aria-live="polite"></p>
   </div>
 </section>
-<script src="agent-resources.js?v=20261229q" defer></script>
+<script src="agent-resources.js?v=20261229r" defer></script>
 """
