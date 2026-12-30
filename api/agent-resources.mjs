@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import {loadCatalog,serveMedia,serveThumb} from '../server/agent-vault.mjs';
+import {PRESENTATIONS} from './_agent-presentations.mjs';
 
 const TTL=7200;
 const sha=value=>createHash('sha256').update(value).digest('hex');
@@ -89,7 +90,7 @@ function readCatalog(raw='[]') {
 // A four-digit code is only a basic shared gate, never individual agent approval.
 // All production requests fail closed unless the passcode, session secret, and
 // durable Redis-backed rate/session store are configured.
-export function createHandler({env=process.env,store=null,preview=false,now=Date.now,mediaLoader=null,catalogLoader=null,thumbLoader=null}={}) {
+export function createHandler({env=process.env,store=null,preview=false,now=Date.now,mediaLoader=null,catalogLoader=null,thumbLoader=null,presentations=PRESENTATIONS}={}) {
   return async function handler(req,res) {
     res.setHeader('Cache-Control','no-store, private');
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -148,7 +149,8 @@ export function createHandler({env=process.env,store=null,preview=false,now=Date
         if(!mediaLoader)return res.status(503).json({error:'Media storage is not configured.'});
         return await mediaLoader(item.embed,req,res);
       }
-      return res.status(200).json({resources,expiresAt:session.expiresAt});
+      // Presentation tiles link to Google Drive, where sharing decides who can open each deck.
+      return res.status(200).json({resources,presentations,expiresAt:session.expiresAt});
     } catch {
       // No passcodes, tokens, catalog contents, or provider response bodies in logs.
       return res.status(503).json({error:'Agent access is temporarily unavailable.'});
