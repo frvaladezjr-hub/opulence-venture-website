@@ -256,9 +256,9 @@
     }
     var card=element('article',null,'agent-resource-card agent-resource-embedded agent-presentation-card');
     var thumb=driveLink('agent-thumb agent-thumb--pdf has-image');
-    var img=element('img');img.alt='';img.decoding='async';img.loading='lazy';img.width=640;img.height=360;img.src=item.cover;
+    var img=element('img');img.alt='';img.decoding='async';img.width=640;img.height=360;img.src=item.cover;
     thumb.append(img,element('span','Slides','agent-thumb-badge'));
-    var open=driveLink('btn btn-outline');open.textContent='Open in Google Drive';
+    var open=driveLink('btn btn-outline');open.textContent='Open';
     card.append(thumb,element('span','Presentation · '+item.category,'agent-access-tag'),element('h3',item.title),element('p',item.description),open);
     return card;
   }
