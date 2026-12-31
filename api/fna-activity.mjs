@@ -103,7 +103,7 @@ export function buildDigest(entries, now = new Date()) {
     </table></td></tr>`).join('');
   const n = list.length;
   const html = shell('Financial Needs Analysis — still in progress',
-    `<tr><td style="padding:18px 24px 12px;font:400 13px/1.6 Arial,sans-serif;color:${MUTED};">${n === 1 ? '1 person' : `${n} people`} worked on the Financial Needs Analysis today and left without submitting. Their answers are saved on their device, so they can pick up where they left off.</td></tr>${cards}`,
+    `<tr><td style="padding:18px 24px 12px;font:400 13px/1.6 Arial,sans-serif;color:${MUTED};">${n === 1 ? '1 person' : `${n} people`} worked on the Financial Needs Analysis today and left without submitting. Their answers are saved, so they can pick up where they left off.</td></tr>${cards}`,
     `Daily summary for ${esc(day)} — no financial answers are included. <span style="color:${BLUE};">A good moment for a friendly follow-up.</span>`);
   return { subject: `FNA still in progress — ${n} ${n === 1 ? 'client' : 'clients'} (${day})`, html };
 }

@@ -78,7 +78,7 @@
     const t=M.IRMAA[p.status];
     $('irmaa-body').innerHTML=M.PART_B.map((b,i)=>{
       const range=i===0?`Up to ${dollars(t[0])}`:i===5?`${dollars(t[4])} and above`:i===4?`Over ${dollars(t[3])}, below ${dollars(t[4])}`:`Over ${dollars(t[i-1])} to ${dollars(t[i])}`;
-      return `<tr class="${i===1?'cliff':''}"><td>${range}${i===0?' <span class="tag">Standard</span>':i===1?' <span class="tag red">First surcharge cliff</span>':''}</td><td>$${b.toFixed(2)}</td><td>${i?' +$'+M.PART_D[i].toFixed(2):'No add-on'}</td></tr>`;
+      return `<tr class="${i===1?'cliff':''}"><td>${range}${i===0?' <span class="tag">Standard</span>':i===1?' <span class="tag red">First surcharge cliff</span>':''}</td><td>$${b.toFixed(2)}</td><td>${i?' +$'+(b-M.PART_B[0]).toFixed(2):'No surcharge'}</td><td>${i?' +$'+M.PART_D[i].toFixed(2):'No add-on'}</td></tr>`;
     }).join('');
   }
   function valueCell(n,positive=false,dash=false){return `<td${positive?' class="positive"':''}>${dash&&Math.abs(n)<.005?'–':dollars(n)}</td>`;}

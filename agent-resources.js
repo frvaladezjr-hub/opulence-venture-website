@@ -23,11 +23,12 @@
   function saveSession(t,expiresAt){if(cookieMode||!t)return;try{window.name=SAVED_PREFIX+JSON.stringify({token:t,expiresAt:expiresAt});}catch(_){}}
   function savedToken(){if(cookieMode)return '';try{if(window.name.indexOf(SAVED_PREFIX)!==0)return '';var s=JSON.parse(window.name.slice(SAVED_PREFIX.length));return s&&s.expiresAt>Date.now()&&/^[A-Za-z0-9_-]{43}$/.test(s.token)?s.token:'';}catch(_){return '';}}
   function forgetSession(){try{if(window.name.indexOf(SAVED_PREFIX)===0)window.name='';}catch(_){}}
-  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator','closers-corner':'training'};
+  var views={'financial-concepts':'video','pdf-materials':'material','calculators':'calculator','presentations':'presentation','closers-corner':'training'};
   function slugFor(k){return Object.keys(views).find(function(key){return views[key]===k;})||'';}
   function pageHref(item){return 'agent-resource.html?id='+encodeURIComponent(item.embed.id);}
   function isTrainer(item){return item.type==='training'&&item.embed&&item.embed.format==='json';}
   var resources = [];
+  var presentations = [];
   var kind = 'all';
   var expiryTimer;
   var busy = false;
@@ -73,6 +74,7 @@
     token = '';
     signedIn = false;
     resources = [];
+    presentations = [];
     clearTimeout(expiryTimer);
     clearMedia();
     clearThumbs();
@@ -80,7 +82,7 @@
     if(fiaForm)fiaForm.reset();
     if(itemView){byId('agent-item-mount').replaceChildren();itemView.hidden=true;}
     else{
-      ['video','material','training'].forEach(function(t){byId('agent-'+t+'-grid').replaceChildren();byId('agent-'+t+'-section').hidden=true;});
+      ['video','material','training','presentation'].forEach(function(t){byId('agent-'+t+'-grid').replaceChildren();byId('agent-'+t+'-section').hidden=true;});
       closeAllCalcs();byId('agent-calculator-section').hidden=true;
       byId('agent-resource-count').textContent = '';
       byId('agent-library').hidden = true;
@@ -222,7 +224,46 @@
     link.setAttribute('aria-label','Open '+item.title+' on its own page');
     return link;
   }
+  // PDFs open in their own browser tab so the reader can use the whole window.
+  function pdfTab(item,className){
+    var link=element('a',null,className);
+    link.href=pageHref(item);link.target='_blank';
+    if(cookieMode)link.rel='noopener';
+    // Preview only: hand the test session to the new tab through its window name.
+    else link.addEventListener('click',function(){link.target=SAVED_PREFIX+JSON.stringify({token:token,expiresAt:Date.now()+3600000});});
+    link.setAttribute('aria-label','View '+item.title+' (opens in a new tab)');
+    return link;
+  }
+  function pdfCard(item){
+    var card=element('article',null,'agent-resource-card agent-resource-embedded');
+    var thumb=pdfTab(item,'agent-thumb agent-thumb--pdf');
+    var img=element('img');img.alt='';img.decoding='async';
+    thumb.append(img,element('span','PDF','agent-thumb-badge'));
+    if(item.cover){img.src=item.cover;img.width=640;img.height=360;thumb.classList.add('has-image');}
+    else loadThumb(item.embed.id,img,thumb);
+    var view=pdfTab(item,'btn btn-outline');view.textContent='View PDF';
+    card.append(thumb,element('span',(item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'),element('h3',item.title),element('p',item.description),view);
+    return card;
+  }
+  // Decks open in Google Drive; Drive sharing decides who can see each one.
+  function presentationCard(item){
+    try { if (new URL(item.url).protocol!=='https:') return null; } catch(_) { return null; }
+    function driveLink(className){
+      var a=element('a',null,className);
+      a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';
+      a.setAttribute('aria-label','Open '+item.title+' in Google Drive (opens in a new tab)');
+      return a;
+    }
+    var card=element('article',null,'agent-resource-card agent-resource-embedded agent-presentation-card');
+    var thumb=driveLink('agent-thumb agent-thumb--pdf has-image');
+    var img=element('img');img.alt='';img.decoding='async';img.width=640;img.height=360;img.src=item.cover;
+    thumb.append(img,element('span','Slides','agent-thumb-badge'));
+    var open=driveLink('btn btn-outline');open.textContent='Open';
+    card.append(thumb,element('span','Presentation · '+item.category,'agent-access-tag'),element('h3',item.title),element('p',item.description),open);
+    return card;
+  }
   function resourceCard(item){
+    if(!itemView&&item.embed&&item.embed.format==='pdf')return pdfCard(item);
     var card=element('article',null,'agent-resource-card');
     if(item.embed && ['video','guide','pdf'].includes(item.embed.format)) {
       var thumb=element('button',null,'agent-thumb agent-thumb--'+(item.embed.format==='pdf'?'pdf':'video'));
@@ -235,7 +276,7 @@
       if(item.cover){img.src=item.cover;img.width=640;img.height=360;thumb.classList.add('has-image');}
       else loadThumb(item.embed.id,img,thumb);
     }
-    card.append(element('span',(item.type==='video'?'Video':item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'));
+    card.append(element('span',(item.type==='video'||(item.embed&&item.embed.format==='video')?'Video':item.type==='training'?'PDF':'Material')+' · '+item.category,'agent-access-tag'));
     card.append(element('h3',item.title));
     card.append(element('p',item.description));
     if(item.embed&&!itemView)card.append(pageLink(item));
@@ -305,13 +346,14 @@
             download.href=objectUrl;download.download=item.title.replace(/[^\w -]/g,'')+'.pdf';
             mount.append(download);
             try {
-              var viewerModule=await import(new URL('./agent-pdf-viewer.mjs',document.baseURI).href);
+              var viewerModule=await import(new URL('./agent-pdf-viewer.mjs?v=20261228',document.baseURI).href);
               if(!active)return;
-              pdfCleanup=await viewerModule.mountPdf({mount:mount,blob:blob,title:item.title,status:status,isActive:function(){return active;}});
+              pdfCleanup=await viewerModule.mountPdf({mount:mount,blob:blob,title:item.title,status:status,isActive:function(){return active;},download:download,onClose:closeReader});
               if(!active){pdfCleanup();return;}
               load.replaceWith(close);
             } catch(pdfError) {
-              if(active){load.replaceWith(close);status.textContent='The inline reader is unavailable. You can still download the original PDF.';}
+              document.documentElement.classList.remove('agent-pdf-open');mount.replaceChildren(download);
+              if(active){load.replaceWith(close);status.textContent='The reader is unavailable. You can still download the original PDF.';}
             }
             return;
           }
@@ -351,13 +393,17 @@
     var shown=resources.filter(function(item) {
       return !browsing && (kind==='all'||item.type===kind) && (item.title+' '+item.description+' '+item.category).toLowerCase().includes(query);
     });
-    var grids={video:byId('agent-video-grid'),material:byId('agent-material-grid'),training:byId('agent-training-grid')};
-    grids.video.replaceChildren();grids.material.replaceChildren();grids.training.replaceChildren();
+    var grids={video:byId('agent-video-grid'),material:byId('agent-material-grid'),training:byId('agent-training-grid'),presentation:byId('agent-presentation-grid')};
+    grids.video.replaceChildren();grids.material.replaceChildren();grids.training.replaceChildren();grids.presentation.replaceChildren();
     shown.forEach(function(item) {
       var card=isTrainer(item)?trainingCard(item):resourceCard(item);
       if(card)grids[item.type==='video'?'video':item.type==='training'?'training':'material'].append(card);
     });
-    ['video','material','training'].forEach(function(t){
+    var decks=presentations.filter(function(item){
+      return !browsing && (kind==='all'||kind==='presentation') && (item.title+' '+item.description+' '+item.category).toLowerCase().includes(query);
+    });
+    decks.forEach(function(item){var card=presentationCard(item);if(card)grids.presentation.append(card);});
+    ['video','material','training','presentation'].forEach(function(t){
       var n=grids[t].children.length;
       byId('agent-'+t+'-section').hidden=n===0;
       byId('agent-'+t+'-count').textContent=n+(n===1?' item':' items');
@@ -371,11 +417,11 @@
     });
     byId('agent-calculator-section').hidden=calcShown===0;
     byId('agent-calculator-count').textContent=calcShown+(calcShown===1?' item':' items');
-    byId('agent-resource-count').textContent=(shown.length+calcShown)+' of '+(resources.length+calcCards.length)+' resources';
-    byId('agent-empty').hidden=browsing||shown.length+calcShown>0;
+    byId('agent-resource-count').textContent=(shown.length+calcShown+decks.length)+' of '+(resources.length+calcCards.length+presentations.length)+' resources';
+    byId('agent-empty').hidden=browsing||shown.length+calcShown+decks.length>0;
     var totals={video:0,material:0,training:0};resources.forEach(function(r){if(totals[r.type]!==undefined)totals[r.type]++;});
-    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators'],training:['resource','resources']};
-    totals.calculator=calcCards.length;
+    var labels={video:['video','videos'],material:['PDF','PDFs'],calculator:['calculator','calculators'],training:['resource','resources'],presentation:['presentation','presentations']};
+    totals.calculator=calcCards.length;totals.presentation=presentations.length;
     Object.keys(labels).forEach(function(t){var n=totals[t];var el=byId('agent-category-count-'+t);if(el)el.textContent=n+' '+labels[t][n===1?0:1];});
     byId('agent-empty-title').textContent=resources.length ? 'No matching resources.' : 'Your library is ready to grow.';
     byId('agent-empty-description').textContent=resources.length
@@ -426,7 +472,7 @@
   // Shows the library or the single resource page once the server accepts the session.
   function unlock(library,fresh){
     if(!Array.isArray(library.resources)) throw new Error('Unable to load resources.');
-    signedIn=true; resources=library.resources;
+    signedIn=true; resources=library.resources; presentations=Array.isArray(library.presentations)?library.presentations:[];
     byId('agent-gate').hidden=true; byId('agent-session-status').textContent='';
     if(itemView){
       itemView.hidden=false; renderItem();
@@ -455,6 +501,11 @@
       if(turn!==epoch)return;
       token=''; forgetSession(); byId('agent-session-status').textContent='';
     }
+  }
+  // Closes the PDF's tab; if the browser keeps it open, returns to the library instead.
+  function closeReader(){
+    window.close();
+    setTimeout(function(){location.href=byId('agent-item-back').href;},200);
   }
   function renderItem(){
     var id=new URLSearchParams(location.search).get('id')||'';
