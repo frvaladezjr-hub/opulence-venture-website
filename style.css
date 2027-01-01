@@ -1802,7 +1802,7 @@ p, li, figcaption {
 
 /* Agent Resources button beside Schedule a Consultation */
 .mobile-menu-cta .mobile-agent-cta { margin-top: var(--space-3); }
-.nav-agent-cta, .mobile-agent-cta {
+.nav-agent-cta, .mobile-agent-cta, .agent-silver-btn {
   gap: 8px;
   border-radius: 4px;
   background: linear-gradient(180deg, #eef2f6 0%, #d5dde6 100%);
@@ -1810,20 +1810,22 @@ p, li, figcaption {
   color: #0f1f33;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 2px rgba(15,31,51,0.12);
 }
-.nav-agent-cta svg, .mobile-agent-cta svg { flex-shrink: 0; color: #1f5a8a; }
-.nav-agent-cta:hover, .mobile-agent-cta:hover {
+.nav-agent-cta svg, .mobile-agent-cta svg, .agent-silver-btn svg { flex-shrink: 0; color: #1f5a8a; }
+.nav-agent-cta:hover, .mobile-agent-cta:hover, .agent-silver-btn:hover {
   background: linear-gradient(180deg, #e3e9ef 0%, #c6d1dc 100%);
   border-color: #7f93a8;
   color: #0f1f33;
 }
-[data-theme='dark'] .nav-agent-cta, [data-theme='dark'] .mobile-agent-cta {
+[data-theme='dark'] .nav-agent-cta, [data-theme='dark'] .mobile-agent-cta, [data-theme='dark'] .agent-silver-btn {
   background: linear-gradient(180deg, #2a3646 0%, #1c2633 100%);
   border-color: #8fa3b8;
   color: #e8eef5;
   box-shadow: none;
 }
-[data-theme='dark'] .nav-agent-cta svg, [data-theme='dark'] .mobile-agent-cta svg { color: #9cc3e4; }
-[data-theme='dark'] .nav-agent-cta:hover, [data-theme='dark'] .mobile-agent-cta:hover {
+[data-theme='dark'] .nav-agent-cta svg, [data-theme='dark'] .mobile-agent-cta svg, [data-theme='dark'] .agent-silver-btn svg { color: #9cc3e4; }
+[data-theme='dark'] .nav-agent-cta:hover, [data-theme='dark'] .mobile-agent-cta:hover, [data-theme='dark'] .agent-silver-btn:hover {
   background: linear-gradient(180deg, #334256 0%, #243040 100%);
   border-color: #c3d0dc;
 }
+.agent-library-actions .agent-fna-open { min-height: 44px; font-size: 14px; padding: 10px 14px; }
+@media (max-width: 600px) { .agent-library-actions .agent-fna-open { width: 100%; } }

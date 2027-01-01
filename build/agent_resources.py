@@ -33,6 +33,7 @@ def body():
         <div class="agent-search"><label for="agent-search">Search the library</label><input id="agent-search" type="search" placeholder="Search titles, topics, or descriptions" autocomplete="off"></div>
         <div class="agent-library-actions">
         <button id="fia-open" class="btn btn-primary fia-open" type="button" aria-expanded="false" aria-controls="fia-panel">FIA Illustration Request</button>
+        <a class="btn agent-silver-btn agent-fna-open" href="financial-needs-analysis/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>Financial Needs Analysis</a>
         </div>
       </div>
       <section id="fia-panel" class="fia-panel" aria-labelledby="fia-title" hidden></section>
