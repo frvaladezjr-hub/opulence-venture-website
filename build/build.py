@@ -1338,7 +1338,7 @@ contact_body = """
 
         <div class="contact-alt-cta">
           <p>Licensed agents submitting a case for advanced planning review:</p>
-          <a class="btn btn-outline btn-block" href="agent-discovery-form.html">Agent Discovery Form</a>
+          <a class="btn btn-block agent-silver-btn agent-discovery-btn" href="agent-discovery-form.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.5 16.5L16 19"/></svg>Agent Discovery Form</a>
         </div>
       </div>
     </div>
