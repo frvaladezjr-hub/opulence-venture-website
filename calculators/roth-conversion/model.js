@@ -1,15 +1,15 @@
 /* Independent calculation engine. All currency values remain unrounded until display. */
 (function (root) {
   'use strict';
-  const YEAR = 2026;
+  const YEAR = 2027;
   const TAX = {
-    mfj: {deduction:32200,additional:1650,limits:[24800,100800,211400,403550,512450,768700]},
-    single: {deduction:16100,additional:2050,limits:[12400,50400,105700,201775,256225,640600]}
+    mfj: {deduction:33200,additional:1700,limits:[25600,104050,218250,416650,529100,793650]},
+    single: {deduction:16600,additional:2100,limits:[12800,52025,109125,208325,264550,661375]}
   };
   const RATES = [10,12,22,24,32,35,37];
-  const IRMAA = {mfj:[218000,274000,342000,410000,750000],single:[109000,137000,171000,205000,500000]};
-  const PART_B = [202.90,284.10,405.80,527.50,649.20,689.90];
-  const PART_D = [0,14.50,37.50,60.40,83.30,91.00];
+  const IRMAA = {mfj:[224000,282000,354000,424000,750000],single:[112000,141000,177000,212000,500000]};
+  const PART_B = [209.40,293.10,418.80,544.40,670.00,711.80];
+  const PART_D = [0,15.40,39.70,64.00,88.30,96.40];
   const DIVISORS = {72:27.4,73:26.5,74:25.5,75:24.6,76:23.7,77:22.9,78:22,79:21.1,80:20.2,81:19.4,82:18.5,83:17.7,84:16.8,85:16,86:15.2,87:14.4,88:13.7,89:12.9,90:12.2,91:11.5,92:10.8,93:10.1,94:9.5,95:8.9};
   const defaults = {mode:'bracket',age:0,ira:0,status:'mfj',spouse:0,income:0,bracket:24,fixed:0,percent:0,tax:24,irmaa:'1',bonus:0,rate:0,withdrawal:0,basis:'account',holdback:true,rmds:true,compare:false,peryear:false,portfolio:0,heir:0,horizon:90,annual:Array(10).fill(0)};
   function deduction(p,offset=0) {

@@ -710,7 +710,7 @@ ROTH_CALCULATOR_HTML = """
       </div>
     </div>
   </div>
-  <p class="mini-calc-note">Based on 2026 federal marginal tax brackets for ordinary income. Does not account for state taxes, the standard deduction or other deductions, credits, Medicare IRMAA surcharges, or the net investment income tax. This is an educational estimate only, not tax advice &mdash; individual circumstances vary, and we recommend reviewing any conversion with a qualified tax professional before proceeding.</p>
+  <p class="mini-calc-note">Based on 2027 federal marginal tax brackets for ordinary income. Does not account for state taxes, the standard deduction or other deductions, credits, Medicare IRMAA surcharges, or the net investment income tax. This is an educational estimate only, not tax advice &mdash; individual circumstances vary, and we recommend reviewing any conversion with a qualified tax professional before proceeding.</p>
 </div>
 """
 
