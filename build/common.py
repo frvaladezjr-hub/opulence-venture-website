@@ -57,7 +57,7 @@ def head(title, description, path, og_image="assets/images/hero-skyline.webp", j
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
 
 <link rel="stylesheet" href="base.css" />
-<link rel="stylesheet" href="style.css?v=20270101a" />
+<link rel="stylesheet" href="style.css?v=20270101b" />
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 {jsonld}
@@ -101,7 +101,7 @@ def header(current_path):
     </nav>
     <div class="nav-actions">
       <button class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode"></button>
-      <a class="btn btn-outline nav-cta nav-agent-cta" href="agent-resources.html">Agent Resources</a>
+      <a class="btn nav-cta nav-agent-cta" href="agent-resources.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Agent Resources</a>
       <a class="btn btn-primary nav-cta" href="contact.html#consultation-form">Schedule a Consultation</a>
       <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -134,7 +134,7 @@ def header(current_path):
   </nav>
   <div class="mobile-menu-cta">
     <a class="btn btn-primary btn-block" href="contact.html#consultation-form">Schedule a Consultation</a>
-    <a class="btn btn-outline btn-block mobile-agent-cta" href="agent-resources.html">Agent Resources</a>
+    <a class="btn btn-block mobile-agent-cta" href="agent-resources.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Agent Resources</a>
   </div>
 </div>
 """
