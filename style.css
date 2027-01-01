@@ -1799,3 +1799,6 @@ p, li, figcaption {
 .agent-item-mount .agent-resource-card h3{font-size:clamp(24px,3vw,32px)}
 .agent-item-mount .agent-resource-card p{-webkit-line-clamp:unset!important;display:block;font-size:15px}
 .agent-item-mount .agent-media-close{display:none}
+
+/* Agent Resources button beside Schedule a Consultation */
+.mobile-menu-cta .mobile-agent-cta { margin-top: var(--space-3); }
