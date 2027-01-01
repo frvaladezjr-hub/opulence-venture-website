@@ -1829,3 +1829,5 @@ p, li, figcaption {
 }
 .agent-library-actions .agent-fna-open { min-height: 44px; font-size: 14px; padding: 10px 14px; }
 @media (max-width: 600px) { .agent-library-actions .agent-fna-open { width: 100%; } }
+.agent-library-actions .fia-open { display: inline-flex; align-items: center; gap: 8px; }
+.agent-library-actions .fia-open svg { flex-shrink: 0; }
